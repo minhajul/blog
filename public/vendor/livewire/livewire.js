@@ -9206,6 +9206,9 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         finalDestination.hash = destination.hash;
       }
       status = response.status;
+      let contentType = (response.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+      if (contentType !== "text/html")
+        return null;
       return response.text();
     }).then((html) => {
       callback(html, finalDestination, status);
@@ -9724,7 +9727,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         return visitNatively(destination);
       showProgressBar && showAndStartProgressBar();
       fetchHtmlOrUsePrefetchedHtml(destination, (html, finalDestination) => {
-        if (!isSameOrigin(finalDestination))
+        if (html === null || !isSameOrigin(finalDestination))
           return visitNatively(finalDestination);
         let swapCallbacks = [];
         fireEventForOtherLibrariesToHookInto("alpine:navigating", {
