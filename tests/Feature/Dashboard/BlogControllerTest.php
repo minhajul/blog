@@ -56,3 +56,29 @@ it('authenticated user can update a blog', function () {
         'status' => fake()->randomElement(BlogStatus::values()),
     ])->assertRedirect()->assertSessionHasNoErrors();
 });
+
+it('highlights the blogs sidebar item on blog sub-pages', function (string $url) {
+    $response = $this->get($url);
+
+    $response->assertOk();
+    expect($response->getContent())->toMatch('/<a href="[^"]*\/dashboard\/blogs"[^>]*\sdata-current="data-current"/');
+})->with([
+    'create page' => fn () => route('dashboard.blogs.create'),
+    'edit page' => fn () => route('dashboard.blogs.edit', Blog::factory()->create()),
+]);
+
+it('does not highlight the blogs sidebar item on other dashboard pages', function () {
+    $response = $this->get(route('dashboard'));
+
+    $response->assertOk();
+    expect($response->getContent())->not->toMatch('/<a href="[^"]*\/dashboard\/blogs"[^>]*\sdata-current="data-current"/');
+});
+
+it('highlights the blogs sidebar item when served from a host other than APP_URL', function () {
+    config(['app.url' => 'http://blog.test']);
+
+    $response = $this->get('http://localhost:8000/dashboard/blogs');
+
+    $response->assertOk();
+    expect($response->getContent())->toMatch('/<a href="[^"]*\/dashboard\/blogs"[^>]*\sdata-current="data-current"/');
+});

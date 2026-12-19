@@ -1,13 +1,28 @@
+@php
+    /*
+     * Flux's automatic "current" detection compares hrefs against APP_URL, so it breaks when the
+     * site is opened on another host (e.g. `php artisan serve`) and never matches sub-pages.
+     * Match on the request path instead; originalPath() also survives Livewire update requests.
+     */
+    $currentPath = \Livewire\Livewire::originalPath();
+
+    $navigation = [
+        ['label' => __('Overview'), 'route' => 'dashboard', 'icon' => 'home', 'pattern' => 'dashboard'],
+        ['label' => __('Blogs'), 'route' => 'dashboard.blogs.index', 'icon' => 'pencil-square', 'pattern' => 'dashboard/blogs*'],
+        ['label' => __('Projects'), 'route' => 'dashboard.projects.index', 'icon' => 'clipboard-document-list', 'pattern' => 'dashboard/projects*'],
+        ['label' => __('Experiences'), 'route' => 'dashboard.experiences.index', 'icon' => 'briefcase', 'pattern' => 'dashboard/experiences*'],
+        ['label' => __('Subscribers'), 'route' => 'subscribers.index', 'icon' => 'chart-bar-square', 'pattern' => 'dashboard/subscribers*'],
+        ['label' => __('Contacts'), 'route' => 'contacts.index', 'icon' => 'users', 'pattern' => 'dashboard/contacts*'],
+    ];
+@endphp
+
 <div class="flex items-start gap-8 pt-8 max-md:flex-col max-md:gap-5">
     <aside class="w-full shrink-0 md:sticky md:top-22 md:w-52">
         <p class="label-mono mb-3 px-3">Dashboard</p>
         <flux:navlist>
-            <flux:navlist.item :href="route('dashboard')" icon="home" wire:navigate>{{ __('Overview') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('dashboard.blogs.index')" icon="pencil-square" wire:navigate>{{ __('Blogs') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('dashboard.projects.index')" icon="clipboard-document-list" wire:navigate>{{ __('Projects') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('dashboard.experiences.index')" icon="briefcase" wire:navigate>{{ __('Experiences') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('subscribers.index')" icon="chart-bar-square" wire:navigate>{{ __('Subscribers') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('contacts.index')" icon="users" wire:navigate>{{ __('Contacts') }}</flux:navlist.item>
+            @foreach($navigation as $item)
+                <flux:navlist.item :href="route($item['route'])" :current="str($currentPath)->is($item['pattern'])" :icon="$item['icon']" wire:navigate>{{ $item['label'] }}</flux:navlist.item>
+            @endforeach
         </flux:navlist>
     </aside>
 
