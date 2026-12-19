@@ -49,6 +49,14 @@
                     Dashboard
                     <flux:icon.arrow-up-right variant="micro" class="text-ink-subtle" />
                 </a>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="icon-button" title="{{ __('Log out') }}">
+                        <span class="sr-only">{{ __('Log out') }}</span>
+                        <flux:icon.arrow-right-start-on-rectangle variant="mini" />
+                    </button>
+                </form>
             @else
                 <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-muted transition hover:text-ink">
                     Log in
@@ -116,11 +124,21 @@
                 @endforeach
             </nav>
 
-            <div class="mt-auto border-t border-line pt-4">
+            <div class="mt-auto flex flex-col gap-2 border-t border-line pt-4">
                 <a href="{{ $accountLink['url'] }}" @click="mobileMenu = false" class="btn-primary w-full">
                     {{ $accountLink['label'] }}
                     <flux:icon :icon="$accountLink['icon']" variant="micro" />
                 </a>
+
+                @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn-secondary w-full cursor-pointer">
+                            {{ __('Log out') }}
+                            <flux:icon.arrow-right-start-on-rectangle variant="micro" />
+                        </button>
+                    </form>
+                @endauth
             </div>
         </div>
     </div>

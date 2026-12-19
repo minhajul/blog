@@ -48,3 +48,19 @@ test('users can logout', function () {
 
     $this->assertGuest();
 });
+
+test('authenticated users see a log out button', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    $response->assertOk()
+        ->assertSee('action="'.route('logout').'"', false);
+});
+
+test('guests do not see a log out button', function () {
+    $response = $this->get(route('home'));
+
+    $response->assertOk()
+        ->assertDontSee('action="'.route('logout').'"', false);
+});
