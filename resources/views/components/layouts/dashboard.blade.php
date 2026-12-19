@@ -24,6 +24,13 @@
                 <flux:navlist.item :href="route($item['route'])" :current="str($currentPath)->is($item['pattern'])" :icon="$item['icon']" wire:navigate>{{ $item['label'] }}</flux:navlist.item>
             @endforeach
         </flux:navlist>
+
+        <form method="POST" action="{{ route('logout') }}" class="mt-3 border-t border-line pt-3">
+            @csrf
+            <flux:navlist>
+                <flux:navlist.item as="button" type="submit" icon="arrow-right-start-on-rectangle">{{ __('Log out') }}</flux:navlist.item>
+            </flux:navlist>
+        </form>
     </aside>
 
     <flux:separator class="md:hidden" />
