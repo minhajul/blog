@@ -15,7 +15,10 @@
         : ['url' => route('login'), 'label' => 'Log in', 'icon' => 'arrow-right'];
 @endphp
 
-<header x-data="{ mobileMenu: false }" class="sticky top-0 z-40 border-b border-line/70 bg-canvas/75 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/60">
+<header x-data="{ mobileMenu: false }" class="sticky top-0 z-40 border-b border-line/70">
+    {{-- Blur lives on its own layer: backdrop-filter on the header would become the containing block for the fixed mobile drawer and clip it to the header's height. --}}
+    <div class="absolute inset-0 -z-10 bg-canvas/75 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/60" aria-hidden="true"></div>
+
     <nav class="container-page flex h-14 items-center justify-between gap-6" aria-label="Global">
         <a href="{{ route('home') }}" wire:navigate class="rounded-lg">
             <x-application-logo />
