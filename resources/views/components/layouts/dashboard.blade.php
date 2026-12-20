@@ -38,21 +38,20 @@
 @endphp
 
 <x-layouts.document :title="$title ? $title.' · Dashboard' : 'Dashboard'" class="min-h-dvh bg-canvas">
-    {{-- In focus mode (the post editor) the sidebar becomes a drawer at every width, opened from the page's own toolbar. --}}
     <flux:sidebar
         sticky
         collapsible="mobile"
-        :breakpoint="$focus ? '100000px' : null"
-        :class="$focus
-            ? 'border-e border-line bg-surface data-flux-sidebar-cloak:hidden'
-            : 'max-lg:border-e max-lg:border-line max-lg:bg-surface'"
+        :class="\Illuminate\Support\Arr::toCssClasses([
+            'max-lg:border-e max-lg:border-line max-lg:bg-surface',
+            'lg:border-e lg:border-line' => $focus,
+        ])"
     >
         <flux:sidebar.header>
             <a href="{{ route('dashboard') }}" wire:navigate class="rounded-lg px-1">
                 <x-application-logo />
             </a>
 
-            <flux:sidebar.collapse :class="$focus ? '' : 'lg:hidden'" />
+            <flux:sidebar.collapse class="lg:hidden" />
         </flux:sidebar.header>
 
         @foreach($mainItems->groupBy('group') as $heading => $items)

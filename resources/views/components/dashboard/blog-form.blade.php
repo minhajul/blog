@@ -41,7 +41,7 @@
     @endif
 
     <header class="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-line bg-surface/85 px-3 backdrop-blur-md sm:gap-3 sm:px-5">
-        <flux:sidebar.toggle icon="bars-2" />
+        <flux:sidebar.toggle icon="bars-2" class="lg:hidden" />
 
         <a href="{{ route('dashboard.blogs.index') }}" class="inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm font-medium text-ink-muted transition hover:text-ink">
             <flux:icon.arrow-left variant="micro" />
