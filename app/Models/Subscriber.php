@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Mail\SubscriberConfirmation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Mail;
 
 final class Subscriber extends Model
 {
@@ -45,6 +47,14 @@ final class Subscriber extends Model
     public function badgeColor(): string
     {
         return $this->isVerified() ? 'green' : 'zinc';
+    }
+
+    /**
+     * Queue the email asking this subscriber to confirm their address.
+     */
+    public function sendConfirmation(): void
+    {
+        Mail::to($this->email)->queue(new SubscriberConfirmation($this));
     }
 
     public function markAsVerified()

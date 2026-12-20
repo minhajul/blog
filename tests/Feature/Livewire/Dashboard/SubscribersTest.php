@@ -28,26 +28,19 @@ describe('filtering', function () {
             ]);
     });
 
-    test('lists only verified subscribers', function () {
+    test('lists only the subscribers matching the chosen filter', function (string $filter, string $shown, string $hidden) {
         Subscriber::factory()->create(['email' => 'verified@example.com']);
         Subscriber::factory()->create(['email' => 'pending@example.com', 'verified_at' => null]);
 
         Livewire::test(Subscribers::class)
-            ->call('filterBy', 'verified')
-            ->assertSet('filter', 'verified')
-            ->assertSee('verified@example.com')
-            ->assertDontSee('pending@example.com');
-    });
-
-    test('lists only unverified subscribers', function () {
-        Subscriber::factory()->create(['email' => 'verified@example.com']);
-        Subscriber::factory()->create(['email' => 'pending@example.com', 'verified_at' => null]);
-
-        Livewire::test(Subscribers::class)
-            ->call('filterBy', 'unverified')
-            ->assertSee('pending@example.com')
-            ->assertDontSee('verified@example.com');
-    });
+            ->call('filterBy', $filter)
+            ->assertSet('filter', $filter)
+            ->assertSee($shown)
+            ->assertDontSee($hidden);
+    })->with([
+        'verified' => ['verified', 'verified@example.com', 'pending@example.com'],
+        'unverified' => ['unverified', 'pending@example.com', 'verified@example.com'],
+    ]);
 
     test('falls back to all subscribers for an unknown filter in the URL', function () {
         Subscriber::factory()->create(['email' => 'verified@example.com']);
@@ -105,25 +98,16 @@ describe('deleting', function () {
     test('deletes a subscriber after confirmation', function () {
         $subscriber = Subscriber::factory()->create(['email' => 'leaving@example.com']);
 
-        Livewire::test(Subscribers::class)
+        $component = Livewire::test(Subscribers::class)
             ->call('confirmDelete', $subscriber->id)
-            ->assertSet('deletingSubscriberId', $subscriber->id)
-            ->assertSet('deletingSubscriberEmail', 'leaving@example.com')
-            ->call('delete')
-            ->assertSet('deletingSubscriberId', null)
-            ->assertSet('deletingSubscriberEmail', '')
+            ->assertSeeText('leaving@example.com will stop getting emails about new posts.');
+
+        expect($subscriber->fresh())->not->toBeNull();
+
+        $component->call('delete')
             ->assertDispatched('show-message', message: 'Subscriber deleted.', type: 'success')
             ->assertDontSee('leaving@example.com');
 
         expect($subscriber->fresh())->toBeNull();
-    });
-
-    test('does not delete anything before confirmation', function () {
-        $subscriber = Subscriber::factory()->create();
-
-        Livewire::test(Subscribers::class)
-            ->call('confirmDelete', $subscriber->id);
-
-        expect($subscriber->fresh())->not->toBeNull();
     });
 });

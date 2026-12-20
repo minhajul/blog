@@ -38,6 +38,8 @@ final class HomeController extends Controller
             $subscriber->markAsVerified();
         }
 
+        session()->flash('toast', 'Thanks — your subscription is confirmed.');
+
         return redirect()->route('home');
     }
 }

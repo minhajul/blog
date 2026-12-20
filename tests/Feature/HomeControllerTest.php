@@ -66,7 +66,9 @@ it('verifies a subscriber from a signed link', function () {
     $subscriber = Subscriber::factory()->create(['verified_at' => null]);
     $url = URL::temporarySignedRoute('subscription.verify', now()->addDays(7), ['email' => $subscriber->email]);
 
-    $this->get($url)->assertRedirect(route('home'));
+    $this->get($url)
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('toast', 'Thanks — your subscription is confirmed.');
 
     expect($subscriber->fresh()->isVerified())->toBeTrue();
 });

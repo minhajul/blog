@@ -1,13 +1,15 @@
 @component('mail::message')
-# Hello!
+# Confirm your subscription
 
-Please click the button below to verify your email address.
+Thanks for subscribing to {{ config('app.name') }}! Please confirm your email address so we can let you know when a new post is published.
 
 @component('mail::button', ['url' => $url])
-    Verify Email Address
+Confirm subscription
 @endcomponent
 
-If you did not subscribe this newsletter, no further action is required.
+This link will expire in {{ $expiresInDays }} days.
+
+If you didn’t sign up for this newsletter, you can safely ignore this email — you won’t be subscribed.
 
 Thanks,<br>
 {{ config('app.name') }}

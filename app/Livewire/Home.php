@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Models\Blog;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,9 +15,9 @@ final class Home extends Component
 {
     use WithPagination;
 
-    public $keywords = '';
+    public string $keywords = '';
 
-    public function render()
+    public function render(): View
     {
         $blogs = $this->getFilteredBlogs();
 
@@ -23,14 +26,19 @@ final class Home extends Component
         ]);
     }
 
-    private function getFilteredBlogs()
+    /**
+     * @return LengthAwarePaginator<int, Blog>
+     */
+    private function getFilteredBlogs(): LengthAwarePaginator
     {
         $keywords = $this->keywords;
 
         return Blog::query()
-            ->when($keywords, fn ($query) => $query->whereLikes(['title', 'details'], $keywords))
+            ->select(['id', 'title', 'slug', 'banner_path', 'excerpt', 'reading_time', 'created_at'])
+            ->when($keywords, fn (Builder $query): Builder => $query->whereLikes(['title', 'details'], $keywords))
             ->published()
-            ->orderByDesc('updated_at')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(12);
     }
 }

@@ -5,6 +5,12 @@
 ])
 
 <footer class="border-t border-line">
+    <div class="border-b border-line">
+        <div class="container-page py-10 sm:py-12">
+            <livewire:subscribe />
+        </div>
+    </div>
+
     <div class="container-page flex flex-col gap-6 py-8 md:flex-row md:items-center md:justify-between">
         <div class="space-y-2">
             <x-application-logo />

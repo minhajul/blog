@@ -55,21 +55,39 @@ describe('Blog Model', function () {
         expect($blog->fresh()->reading_time)->toBe(1);
     });
 
-    it('recomputes reading time when the details change', function () {
-        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
+    it('stores a plain-text excerpt of the details on create', function () {
+        $blog = Blog::factory()->create([
+            'details' => "<h1>Intro</h1><div>Fish &amp; chips&nbsp;and   <strong>more</strong><br>text</div>\n\n<p>End</p>",
+        ]);
 
-        $blog->update(['details' => str_repeat('word ', 201)]);
-
-        expect($blog->fresh()->reading_time)->toBe(2);
+        expect($blog->fresh()->excerpt)->toBe('Intro Fish & chips and more text End');
     });
 
-    it('keeps the stored reading time when the details are unchanged', function () {
+    it('limits the excerpt to 200 characters', function () {
+        $blog = Blog::factory()->create(['details' => '<p>'.str_repeat('a', 300).'</p>']);
+
+        expect($blog->fresh()->excerpt)->toBe(str_repeat('a', 200).'...');
+    });
+
+    it('recomputes the reading time and excerpt when the details change', function () {
         $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
-        Blog::query()->whereKey($blog->id)->update(['reading_time' => 7]);
+
+        $blog->update(['details' => '<p>Goodbye</p>'.str_repeat('<p>word</p>', 200)]);
+
+        expect($blog->fresh())
+            ->reading_time->toBe(2)
+            ->excerpt->toStartWith('Goodbye word word');
+    });
+
+    it('keeps the stored reading time and excerpt when the details are unchanged', function () {
+        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
+        Blog::query()->whereKey($blog->id)->update(['reading_time' => 7, 'excerpt' => 'Stored excerpt']);
 
         $blog->fresh()->update(['title' => 'A new title']);
 
-        expect($blog->fresh()->reading_time)->toBe(7);
+        expect($blog->fresh())
+            ->reading_time->toBe(7)
+            ->excerpt->toBe('Stored excerpt');
     });
 
     it('returns the public storage URL of a stored banner', function () {

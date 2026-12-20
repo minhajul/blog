@@ -32,37 +32,33 @@ describe('Experience Model', function () {
             ->and($past->isCurrent())->toBeFalse();
     });
 
-    it('calculates work duration for current experience', function () {
-        Carbon::setTestNow('2024-06-01');
-
-        $experience = Experience::factory()->make([
+    it('formats the period of a current experience as running to the present', function () {
+        $experience = Experience::factory()->current()->make([
             'start_date' => Carbon::parse('2021-02-01'),
-            'end_date' => null,
         ]);
 
-        expect($experience->calculateWorkDuration())
-            ->toBe('Feb 2021 - Running');
+        expect($experience->workDuration)->toBe('Feb 2021 — Present');
     });
 
-    it('calculates work duration for completed experience', function () {
+    it('formats the period of a completed experience', function () {
         $experience = Experience::factory()->make([
             'start_date' => Carbon::parse('2019-03-01'),
             'end_date' => Carbon::parse('2022-08-01'),
         ]);
 
-        expect($experience->calculateWorkDuration())
-            ->toBe('Mar 2019 - Aug 2022');
+        expect($experience->workDuration)->toBe('Mar 2019 — Aug 2022');
     });
 
-    it('exposes work duration via accessor', function () {
-        $experience = Experience::factory()->make([
-            'start_date' => Carbon::parse('2020-01-01'),
-            'end_date' => Carbon::parse('2021-01-01'),
-        ]);
+    it('orders the timeline with current roles first, then the newest start', function () {
+        $oldest = Experience::factory()->create(['start_date' => '2015-01-01', 'end_date' => '2017-01-01']);
+        $current = Experience::factory()->current()->create(['start_date' => '2017-06-01']);
+        $newestPast = Experience::factory()->create(['start_date' => '2021-02-01', 'end_date' => '2022-01-01']);
+        $sameStartLater = Experience::factory()->create(['start_date' => '2021-02-01', 'end_date' => '2021-12-01']);
 
-        expect($experience->workDuration)
-            ->toBe('Jan 2020 - Jan 2021');
+        expect(Experience::query()->timeline()->pluck('id')->all())
+            ->toBe([$current->id, $sameStartLater->id, $newestPast->id, $oldest->id]);
     });
+
     it('counts a role shorter than a month as one month', function () {
         $experience = Experience::factory()->make([
             'start_date' => Carbon::parse('2024-03-01'),

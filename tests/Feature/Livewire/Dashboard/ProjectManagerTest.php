@@ -95,25 +95,16 @@ describe('deleting', function () {
     test('deletes a project after confirmation', function () {
         $project = Project::factory()->create(['title' => 'Weather station']);
 
-        Livewire::test(ProjectManager::class)
+        $component = Livewire::test(ProjectManager::class)
             ->call('confirmDelete', $project->id)
-            ->assertSet('deletingProjectId', $project->id)
-            ->assertSee('“Weather station” will be removed from your site.', false)
-            ->call('delete')
-            ->assertSet('deletingProjectId', null)
-            ->assertSet('deletingProjectTitle', '')
+            ->assertSee('“Weather station” will be removed from your site.', false);
+
+        $this->assertNotSoftDeleted($project);
+
+        $component->call('delete')
             ->assertDispatched('show-message', message: 'Project deleted.', type: 'success')
             ->assertDontSee('Weather station');
 
         $this->assertSoftDeleted($project);
-    });
-
-    test('does not delete anything before confirmation', function () {
-        $project = Project::factory()->create();
-
-        Livewire::test(ProjectManager::class)
-            ->call('confirmDelete', $project->id);
-
-        $this->assertNotSoftDeleted($project);
     });
 });

@@ -42,33 +42,71 @@ describe('Home Blog Filtering', function () {
     test('paginates published blogs at 12 per page', function () {
         Blog::factory()->count(15)->create(['status' => 'published']);
 
-        $page = Blog::published()->orderByDesc('updated_at')->paginate(12);
-
-        expect($page->total())->toBe(15)
-            ->and($page->count())->toBe(12);
+        Livewire::test(Home::class)
+            ->assertViewHas('blogs', fn ($page) => $page->total() === 15 && $page->count() === 12);
     });
 
     test('returns no published blogs when database is empty', function () {
         expect(Blog::published()->count())->toBe(0);
     });
 
-    test('orders published blogs by most recently updated first', function () {
-        $old = Blog::factory()->create([
-            'title' => 'Old Post',
+    test('lists published blogs newest first by creation date', function () {
+        Blog::factory()->create([
+            'title' => 'Older Post Edited Today',
             'status' => 'published',
-            'updated_at' => now()->subDays(7),
-        ]);
-
-        $new = Blog::factory()->create([
-            'title' => 'New Post',
-            'status' => 'published',
+            'created_at' => now()->subDays(7),
             'updated_at' => now(),
         ]);
+        Blog::factory()->create([
+            'title' => 'Newer Post',
+            'status' => 'published',
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
 
-        $titles = Blog::published()->orderByDesc('updated_at')->pluck('title');
+        Livewire::test(Home::class)
+            ->assertSeeInOrder(['Newer Post', 'Older Post Edited Today']);
+    });
 
-        expect($titles->first())->toBe($new->title)
-            ->and($titles->last())->toBe($old->title);
+    test('breaks creation date ties by the newest id first', function () {
+        $createdAt = now()->subDay();
+        Blog::factory()->create(['title' => 'First Inserted', 'status' => 'published', 'created_at' => $createdAt]);
+        Blog::factory()->create(['title' => 'Second Inserted', 'status' => 'published', 'created_at' => $createdAt]);
+
+        Livewire::test(Home::class)
+            ->assertSeeInOrder(['Second Inserted', 'First Inserted']);
+    });
+
+    test('loads posts without their details but still renders the excerpt and reading time', function () {
+        Blog::factory()->create([
+            'title' => 'Card Post',
+            'status' => 'published',
+            'details' => '<p>'.str_repeat('word ', 401).'</p><p>Card excerpt text</p>',
+        ]);
+
+        $component = Livewire::test(Home::class)
+            ->assertSee('Card Post')
+            ->assertSee('word word word')
+            ->assertSee('3 min read');
+
+        $loadedPost = $component->viewData('blogs')->first();
+
+        expect($loadedPost->getAttributes())->not->toHaveKey('details')
+            ->and($loadedPost->excerpt)->toStartWith('word word');
+    });
+
+    test('search matches text that only appears in the details', function () {
+        Blog::factory()->create([
+            'title' => 'Plain Title',
+            'status' => 'published',
+            'details' => '<p>Intro</p>'.str_repeat('<p>filler paragraph</p>', 30).'<p>zanzibar</p>',
+        ]);
+        Blog::factory()->create(['title' => 'Unrelated Title', 'status' => 'published', 'details' => '<p>Nothing</p>']);
+
+        Livewire::test(Home::class)
+            ->set('keywords', 'zanzibar')
+            ->assertSee('Plain Title')
+            ->assertDontSee('Unrelated Title');
     });
 
     test('keywords filter matches against title and details', function () {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Models\Contact;
+use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -13,15 +14,15 @@ use Livewire\Component;
 final class ContactUs extends Component
 {
     #[Validate('required|string')]
-    public $name = '';
+    public string $name = '';
 
     #[Validate('required|email')]
-    public $email = '';
+    public string $email = '';
 
     #[Validate('required|string')]
-    public $message = '';
+    public string $message = '';
 
-    public function submit()
+    public function submit(): void
     {
         $validatedData = $this->validate();
 
@@ -29,10 +30,10 @@ final class ContactUs extends Component
 
         session()->flash('success', 'We have received your message. We shall contact you very soon.');
 
-        return $this->redirect(route('contact'));
+        $this->redirect(route('contact'));
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.contact');
     }
