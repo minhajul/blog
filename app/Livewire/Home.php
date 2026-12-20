@@ -30,7 +30,8 @@ final class Home extends Component
         return Blog::query()
             ->when($keywords, fn ($query) => $query->whereLikes(['title', 'details'], $keywords))
             ->published()
-            ->orderByDesc('updated_at')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(12);
     }
 }
