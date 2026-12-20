@@ -73,10 +73,7 @@ final class ExperienceManager extends Component
     public function render(): View
     {
         return view('livewire.dashboard.experience-manager', [
-            'experiences' => Experience::query()
-                ->orderByRaw('end_date IS NOT NULL')
-                ->orderByDesc('start_date')
-                ->get(),
+            'experiences' => Experience::query()->timeline()->get(),
         ]);
     }
 }

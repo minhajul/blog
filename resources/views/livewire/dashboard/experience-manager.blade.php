@@ -16,7 +16,6 @@
             @foreach($experiences as $experience)
                 @php
                     $isCurrent = $experience->isCurrent();
-                    $period = $experience->start_date->format('M Y').' — '.($isCurrent ? 'Present' : $experience->end_date->format('M Y'));
                     $excerpt = str($experience->description)->stripTags()->squish()->limit(180)->toString();
                 @endphp
 
@@ -73,7 +72,7 @@
                             </flux:dropdown>
                         </div>
 
-                        <p class="mt-3 font-mono text-xs text-ink-subtle">{{ $period }} <span class="text-line-strong" aria-hidden="true">·</span> {{ $experience->tenure() }}</p>
+                        <p class="mt-3 font-mono text-xs text-ink-subtle">{{ $experience->workDuration }} <span class="text-line-strong" aria-hidden="true">·</span> {{ $experience->tenure() }}</p>
 
                         @if($excerpt !== '')
                             <p class="mt-3 line-clamp-2 text-sm leading-relaxed text-ink-muted">{{ $excerpt }}</p>

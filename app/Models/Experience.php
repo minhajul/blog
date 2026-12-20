@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Database\Factories\ExperienceFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,11 +30,18 @@ final class Experience extends Model
         'end_date' => 'date',
     ];
 
-    public function workDuration(): Attribute
+    /**
+     * Order roles as a career timeline: current roles first, then the most recently started.
+     *
+     * @param  Builder<self>  $builder
+     * @return Builder<self>
+     */
+    public function scopeTimeline(Builder $builder): Builder
     {
-        return new Attribute(
-            get: fn (mixed $value) => $this->calculateWorkDuration()
-        );
+        return $builder
+            ->orderByRaw('end_date IS NOT NULL')
+            ->orderByDesc('start_date')
+            ->orderByDesc('id');
     }
 
     public function isCurrent(): bool
@@ -56,11 +64,15 @@ final class Experience extends Model
         ])->filter()->implode(' ');
     }
 
-    public function calculateWorkDuration()
+    /**
+     * The period the role spans, e.g. "Jan 2023 — Present" or "Mar 2019 — Aug 2022".
+     *
+     * @return Attribute<string, never>
+     */
+    protected function workDuration(): Attribute
     {
-        $start = $this->start_date->format('M Y');
-        $end = $this->end_date ? $this->end_date->format('M Y') : 'Running';
-
-        return "$start - $end";
+        return Attribute::get(
+            fn (): string => $this->start_date->format('M Y').' — '.($this->end_date?->format('M Y') ?? 'Present')
+        );
     }
 }
