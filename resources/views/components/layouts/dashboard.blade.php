@@ -104,7 +104,7 @@
                     @isset($bar)
                         {{ $bar }}
                     @elseif($title)
-                        <span class="chip truncate">{{ $title }}</span>
+                        <span class="chip truncate max-sm:hidden">{{ $title }}</span>
                     @endisset
                 @elseif($currentSection)
                     <span class="inline-flex items-center gap-2 px-1.5 text-sm font-medium text-ink">

@@ -8,7 +8,7 @@
                 <p class="mt-1 text-sm text-ink-muted">Your photo, name and bio appear on the About page.</p>
             </div>
 
-            <livewire:dashboard.profile.index />
+            <livewire:dashboard.profile />
         </section>
 
         <section class="grid grid-cols-1 gap-5 py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">

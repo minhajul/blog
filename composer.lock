@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dbeff1447167e57a74c95742c120fb9c",
+    "content-hash": "214f1c01d3a601edad8ff998de135da1",
     "packages": [
         {
             "name": "brick/math",
@@ -2196,16 +2196,16 @@
         },
         {
             "name": "livewire/livewire",
-            "version": "v3.8.15",
+            "version": "v4.4.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/livewire/livewire.git",
-                "reference": "bdcc17057d982d30c6464e29e339fe5aae55f623"
+                "reference": "d51410aeccd61d16cf00ec584ca474ceb87195a9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/livewire/livewire/zipball/bdcc17057d982d30c6464e29e339fe5aae55f623",
-                "reference": "bdcc17057d982d30c6464e29e339fe5aae55f623",
+                "url": "https://api.github.com/repos/livewire/livewire/zipball/d51410aeccd61d16cf00ec584ca474ceb87195a9",
+                "reference": "d51410aeccd61d16cf00ec584ca474ceb87195a9",
                 "shasum": ""
             },
             "require": {
@@ -2260,7 +2260,7 @@
             "description": "A front-end framework for Laravel.",
             "support": {
                 "issues": "https://github.com/livewire/livewire/issues",
-                "source": "https://github.com/livewire/livewire/tree/v3.8.15"
+                "source": "https://github.com/livewire/livewire/tree/v4.4.13"
             },
             "funding": [
                 {
@@ -2268,7 +2268,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-14T16:09:55+00:00",
+            "time": "2026-12-14T16:10:01+00:00",
             "published-time": "2026-12-14T16:12:11+00:00"
         },
         {

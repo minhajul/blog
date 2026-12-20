@@ -306,6 +306,11 @@ select:focus[data-flux-control] {
 }
 
 /* Trix rich text editor (dashboard) */
+/* Wrap the button groups onto another row in narrow spaces (modals, phones) instead of clipping them. */
+trix-toolbar .trix-button-row {
+    @apply flex-wrap gap-y-2;
+}
+
 trix-toolbar .trix-button-group {
     @apply rounded-lg border-line bg-surface;
 }
@@ -341,7 +346,7 @@ trix-editor {
     @apply sticky top-16 z-[5] -mx-2 mb-8 rounded-xl border border-line bg-surface/90 px-2 py-1 shadow-card backdrop-blur-md;
 
     & .trix-button-row {
-        @apply gap-x-2;
+        @apply flex-nowrap gap-x-2;
     }
 
     & .trix-button-group {
