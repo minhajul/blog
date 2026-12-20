@@ -27,9 +27,6 @@ final class Dashboard extends Component
             'firstName' => str($user->name)->before(' ')->toString(),
             'stats' => $this->stats(),
             'topPosts' => Blog::published()->orderByDesc('hit_count')->limit(5)->get(),
-            'drafts' => Blog::drafted()->latest('updated_at')->limit(4)->get(),
-            'recentContacts' => Contact::latest()->limit(4)->get(),
-            'recentSubscribers' => Subscriber::latest()->limit(5)->get(),
         ]);
     }
 

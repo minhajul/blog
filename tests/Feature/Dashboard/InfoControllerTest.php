@@ -85,16 +85,6 @@ it('lists only published posts as top posts, most read first', function () {
     $component->assertViewHas('topPosts', fn ($posts) => $posts->pluck('hit_count')->all() === [50, 20, 5]);
 });
 
-it('lists only drafts in the drafts to finish panel', function () {
-    $user = User::factory()->create();
-    $draft = Blog::factory()->create(['status' => BlogStatus::DRAFTED->value]);
-    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value]);
-
-    $component = Livewire::actingAs($user)->test(Dashboard::class);
-
-    $component->assertViewHas('drafts', fn ($drafts) => $drafts->modelKeys() === [$draft->id]);
-});
-
 it('greets the user according to the time of day', function (string $time, string $greeting) {
     $user = User::factory()->create(['name' => 'Ada Lovelace']);
     $this->travelTo(now()->setTimeFromTimeString($time));
