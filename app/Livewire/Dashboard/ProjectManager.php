@@ -7,9 +7,13 @@ namespace App\Livewire\Dashboard;
 use App\Livewire\Forms\ProjectForm;
 use App\Models\Project;
 use Flux\Flux;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+#[Layout('components.layouts.dashboard')]
+#[Title('Projects')]
 final class ProjectManager extends Component
 {
     use WithPagination;

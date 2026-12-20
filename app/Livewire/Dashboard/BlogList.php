@@ -6,9 +6,13 @@ namespace App\Livewire\Dashboard;
 
 use App\Enums\BlogStatus;
 use App\Models\Blog;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+#[Layout('components.layouts.dashboard')]
+#[Title('Blogs')]
 final class BlogList extends Component
 {
     use WithPagination;

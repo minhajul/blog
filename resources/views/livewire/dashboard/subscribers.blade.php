@@ -1,4 +1,4 @@
-<x-layouts.dashboard>
+<div>
     <x-dashboard.heading title="Subscribers" description="People who signed up to hear about new posts." />
 
     <div class="mt-6 space-y-3">
@@ -55,4 +55,4 @@
             <flux:pagination :paginator="$subscribers" />
         </div>
     @endif
-</x-layouts.dashboard>
+</div>

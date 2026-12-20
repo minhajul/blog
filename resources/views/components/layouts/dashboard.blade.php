@@ -1,41 +1,119 @@
+@props([
+    'title' => null,
+])
+
 @php
     /*
-     * Flux's automatic "current" detection compares hrefs against APP_URL, so it breaks when the
-     * site is opened on another host (e.g. `php artisan serve`) and never matches sub-pages.
-     * Match on the request path instead; originalPath() also survives Livewire update requests.
+     * Sidebar items are marked current by request path rather than Flux's exact href match, so a
+     * section stays active on its sub-pages (e.g. blogs/create) and the breadcrumbs can be built
+     * server-side. originalPath() also returns the page path during Livewire update requests.
      */
     $currentPath = \Livewire\Livewire::originalPath();
 
-    $navigation = [
-        ['label' => __('Overview'), 'route' => 'dashboard', 'icon' => 'home', 'pattern' => 'dashboard'],
-        ['label' => __('Blogs'), 'route' => 'dashboard.blogs.index', 'icon' => 'pencil-square', 'pattern' => 'dashboard/blogs*'],
-        ['label' => __('Projects'), 'route' => 'dashboard.projects.index', 'icon' => 'clipboard-document-list', 'pattern' => 'dashboard/projects*'],
-        ['label' => __('Experiences'), 'route' => 'dashboard.experiences.index', 'icon' => 'briefcase', 'pattern' => 'dashboard/experiences*'],
-        ['label' => __('Subscribers'), 'route' => 'subscribers.index', 'icon' => 'chart-bar-square', 'pattern' => 'dashboard/subscribers*'],
-        ['label' => __('Contacts'), 'route' => 'contacts.index', 'icon' => 'users', 'pattern' => 'dashboard/contacts*'],
-    ];
+    $navigation = collect([
+        ['label' => __('Overview'), 'route' => 'dashboard', 'icon' => 'home', 'group' => null, 'exact' => true],
+        ['label' => __('Blogs'), 'route' => 'dashboard.blogs.index', 'icon' => 'pencil-square', 'group' => __('Content')],
+        ['label' => __('Projects'), 'route' => 'dashboard.projects.index', 'icon' => 'clipboard-document-list', 'group' => __('Content')],
+        ['label' => __('Experiences'), 'route' => 'dashboard.experiences.index', 'icon' => 'briefcase', 'group' => __('Content')],
+        ['label' => __('Subscribers'), 'route' => 'subscribers.index', 'icon' => 'chart-bar-square', 'group' => __('Audience')],
+        ['label' => __('Contacts'), 'route' => 'contacts.index', 'icon' => 'users', 'group' => __('Audience')],
+        ['label' => __('Settings'), 'route' => 'dashboard.settings', 'icon' => 'cog-6-tooth', 'group' => null, 'footer' => true],
+    ])->map(function (array $item) use ($currentPath): array {
+        $path = trim(route($item['route'], absolute: false), '/');
+
+        return $item + [
+            'url' => route($item['route']),
+            'path' => $path,
+            'isCurrent' => ($item['exact'] ?? false) ? $currentPath === $path : str($currentPath)->is([$path, $path.'/*']),
+        ];
+    });
+
+    [$footerItems, $mainItems] = $navigation->partition(fn (array $item): bool => $item['footer'] ?? false);
+
+    $overview = $navigation->first();
+    $currentSection = $navigation->firstWhere('isCurrent', true);
+
+    $user = auth()->user();
 @endphp
 
-<div class="flex items-start gap-8 pt-8 max-md:flex-col max-md:gap-5">
-    <aside class="w-full shrink-0 md:sticky md:top-22 md:w-52">
-        <p class="label-mono mb-3 px-3">Dashboard</p>
-        <flux:navlist>
-            @foreach($navigation as $item)
-                <flux:navlist.item :href="route($item['route'])" :current="str($currentPath)->is($item['pattern'])" :icon="$item['icon']" wire:navigate>{{ $item['label'] }}</flux:navlist.item>
+<x-layouts.document :title="$title ? $title.' · Dashboard' : 'Dashboard'" class="min-h-dvh bg-canvas">
+    <flux:sidebar sticky collapsible="mobile" class="max-lg:border-e max-lg:border-line max-lg:bg-surface">
+        <flux:sidebar.header>
+            <a href="{{ route('dashboard') }}" wire:navigate class="rounded-lg px-1">
+                <x-application-logo />
+            </a>
+
+            <flux:sidebar.collapse class="lg:hidden" />
+        </flux:sidebar.header>
+
+        @foreach($mainItems->groupBy('group') as $heading => $items)
+            <flux:sidebar.nav>
+                @if($heading)
+                    <p class="label-mono mt-3 mb-1 px-3">{{ $heading }}</p>
+                @endif
+
+                @foreach($items as $item)
+                    <x-dashboard.nav-item :item="$item" />
+                @endforeach
+            </flux:sidebar.nav>
+        @endforeach
+
+        <flux:sidebar.spacer />
+
+        <flux:sidebar.nav>
+            <flux:sidebar.item :href="route('home')" icon="arrow-up-right">{{ __('View site') }}</flux:sidebar.item>
+            @foreach($footerItems as $item)
+                <x-dashboard.nav-item :item="$item" />
             @endforeach
-        </flux:navlist>
 
-        <form method="POST" action="{{ route('logout') }}" class="mt-3 border-t border-line pt-3">
-            @csrf
-            <flux:navlist>
-                <flux:navlist.item as="button" type="submit" icon="arrow-right-start-on-rectangle">{{ __('Log out') }}</flux:navlist.item>
-            </flux:navlist>
-        </form>
-    </aside>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <flux:sidebar.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">{{ __('Log out') }}</flux:sidebar.item>
+            </form>
+        </flux:sidebar.nav>
 
-    <flux:separator class="md:hidden" />
+        <a href="{{ route('dashboard.settings') }}" wire:navigate class="flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 shadow-card transition hover:border-line-strong">
+            <flux:avatar size="sm" :src="$user->hasAvatar() ? $user->avatarUrl() : null" :name="$user->name" />
+            <span class="min-w-0">
+                <span class="block truncate text-sm font-medium text-ink">{{ $user->name }}</span>
+                <span class="block truncate text-xs text-ink-subtle">{{ $user->email }}</span>
+            </span>
+        </a>
+    </flux:sidebar>
 
-    <div class="w-full min-w-0 flex-1">
-        {{ $slot }}
-    </div>
-</div>
+    <flux:header class="border-b border-line bg-canvas/80 backdrop-blur-md lg:hidden">
+        <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+
+        <a href="{{ route('dashboard') }}" wire:navigate class="ms-2">
+            <x-application-logo />
+        </a>
+
+        <flux:spacer />
+
+        <x-theme-toggle />
+    </flux:header>
+
+    <flux:main inset class="relative isolate overflow-hidden bg-surface lg:ms-0 lg:border-line lg:shadow-card">
+        <x-backdrop-glow height="h-72" class="opacity-70" />
+
+        <div class="mx-auto w-full max-w-6xl">
+            <div class="mb-8 flex items-center justify-between gap-4">
+                <flux:breadcrumbs>
+                    <flux:breadcrumbs.item :href="$overview['url']" wire:navigate>{{ __('Dashboard') }}</flux:breadcrumbs.item>
+
+                    @if($currentSection && $currentSection !== $overview)
+                        <flux:breadcrumbs.item :href="$currentSection['url']" wire:navigate>{{ $currentSection['label'] }}</flux:breadcrumbs.item>
+
+                        @if($title && $currentPath !== $currentSection['path'])
+                            <flux:breadcrumbs.item>{{ $title }}</flux:breadcrumbs.item>
+                        @endif
+                    @endif
+                </flux:breadcrumbs>
+
+                <x-theme-toggle class="max-lg:hidden" />
+            </div>
+
+            {{ $slot }}
+        </div>
+    </flux:main>
+</x-layouts.document>

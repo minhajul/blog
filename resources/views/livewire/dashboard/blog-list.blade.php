@@ -1,4 +1,4 @@
-<x-layouts.dashboard>
+<div>
     <x-dashboard.heading title="Blogs" description="Write, publish and manage your articles.">
         <x-slot:actions>
             <flux:button href="{{ route('dashboard.blogs.create') }}" variant="primary" icon="plus">New post</flux:button>
@@ -81,4 +81,4 @@
             <flux:pagination :paginator="$blogs" />
         </div>
     @endif
-</x-layouts.dashboard>
+</div>

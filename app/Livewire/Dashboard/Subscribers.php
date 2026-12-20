@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Livewire\Dashboard;
 
 use App\Models\Subscriber;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Layout('components.layouts.dashboard')]
+#[Title('Subscribers')]
 final class Subscribers extends Component
 {
     public function delete(Subscriber $subscriber)

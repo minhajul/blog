@@ -1,1 +1,5 @@
-<div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] backdrop-glow"></div>
+@props([
+    'height' => 'h-[36rem]',
+])
+
+<div aria-hidden="true" {{ $attributes->class(['pointer-events-none absolute inset-x-0 top-0 -z-10 backdrop-glow', $height]) }}></div>

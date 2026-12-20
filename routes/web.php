@@ -13,6 +13,7 @@ use App\Livewire\Dashboard\ContactList;
 use App\Livewire\Dashboard\Dashboard;
 use App\Livewire\Dashboard\ExperienceManager;
 use App\Livewire\Dashboard\ProjectManager;
+use App\Livewire\Dashboard\Settings;
 use App\Livewire\Dashboard\Subscribers;
 use App\Livewire\Home;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,7 @@ Route::group(['middleware' => 'auth', 'prefix' => 'dashboard'], function () {
     Route::get('/blogs/archived/{blog}', [BlogController::class, 'markAsArchived'])->name('dashboard.blogs.archived');
 
     Route::get('/subscribers', Subscribers::class)->name('subscribers.index');
+    Route::get('/settings', Settings::class)->name('dashboard.settings');
 });
 
 require __DIR__.'/auth.php';

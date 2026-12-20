@@ -1,4 +1,4 @@
-<x-layouts.dashboard>
+<div>
     <x-dashboard.heading title="Projects" description="Showcase the things you've built.">
         <x-slot:actions>
             <flux:button wire:click="create" variant="primary" icon="plus">New project</flux:button>
@@ -61,4 +61,4 @@
             </div>
         </form>
     </flux:modal>
-</x-layouts.dashboard>
+</div>
