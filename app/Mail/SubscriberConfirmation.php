@@ -8,6 +8,7 @@ use App\Models\Subscriber;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\URL;
 
 final class SubscriberConfirmation extends Mailable
 {
@@ -33,7 +34,7 @@ final class SubscriberConfirmation extends Mailable
     public function build(): self
     {
         return $this->markdown('emails.subscriber.confirmation', [
-            'url' => route('subscription.verify', $this->subscriber->email),
+            'url' => URL::temporarySignedRoute('subscription.verify', now()->addDays(7), ['email' => $this->subscriber->email]),
         ]);
     }
 }

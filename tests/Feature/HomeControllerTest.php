@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Enums\BlogStatus;
 use App\Models\Blog;
+use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 
 uses(RefreshDatabase::class);
 
@@ -58,4 +60,34 @@ it('authenticated user can preview an unpublished blog without counting a read',
 dataset('unpublished statuses', [
     'drafted' => BlogStatus::DRAFTED,
     'archived' => BlogStatus::ARCHIVED,
+]);
+
+it('verifies a subscriber from a signed link', function () {
+    $subscriber = Subscriber::factory()->create(['verified_at' => null]);
+    $url = URL::temporarySignedRoute('subscription.verify', now()->addDays(7), ['email' => $subscriber->email]);
+
+    $this->get($url)->assertRedirect(route('home'));
+
+    expect($subscriber->fresh()->isVerified())->toBeTrue();
+});
+
+it('rejects a subscription link that is unsigned, tampered with or expired', function (Closure $url) {
+    $subscriber = Subscriber::factory()->create(['verified_at' => null, 'email' => 'reader@example.com']);
+
+    $this->get($url())->assertForbidden();
+
+    expect($subscriber->fresh()->isVerified())->toBeFalse();
+})->with([
+    'unsigned' => fn () => route('subscription.verify', ['email' => 'reader@example.com']),
+    'signed for another email' => fn () => str_replace(
+        'someone-else@example.com',
+        'reader@example.com',
+        URL::temporarySignedRoute('subscription.verify', now()->addDays(7), ['email' => 'someone-else@example.com']),
+    ),
+    'expired' => function () {
+        $url = URL::temporarySignedRoute('subscription.verify', now()->addDays(7), ['email' => 'reader@example.com']);
+        test()->travel(8)->days();
+
+        return $url;
+    },
 ]);
