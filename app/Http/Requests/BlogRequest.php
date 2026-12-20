@@ -25,7 +25,7 @@ final class BlogRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'min:2'],
-            'banner' => ['nullable', 'max:1024'],
+            'banner' => ['nullable', 'image', 'max:1024'],
             'status' => ['required', new Enum(BlogStatus::class)],
             'details' => ['required', 'string'],
         ];

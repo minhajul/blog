@@ -28,16 +28,16 @@ final class BlogController extends Controller
             $bannerPath = $request->file('banner')->storeAs('blog', $fileName);
         }
 
-        Blog::create([
+        $blog = Blog::create([
             'title' => $request->input('title'),
             'status' => $request->input('status'),
             'details' => $request->input('details'),
             'banner_path' => $bannerPath,
         ]);
 
-        session()->flash('success', 'Your has been posted!');
+        session()->flash('success', $blog->isPublished() ? 'Post published.' : 'Draft saved.');
 
-        return redirect()->back();
+        return redirect()->route('dashboard.blogs.edit', $blog);
     }
 
     public function edit(Blog $blog): View
@@ -54,9 +54,15 @@ final class BlogController extends Controller
             $request['banner_path'] = $bannerPath;
         }
 
+        $wasPublished = $blog->isPublished();
+
         $blog->update($request->all());
 
-        session()->flash('success', 'Your blog has been updated!');
+        session()->flash('success', match (true) {
+            ! $blog->isPublished() => 'Draft saved.',
+            $wasPublished => 'Changes saved.',
+            default => 'Post published.',
+        });
 
         return redirect()->back();
     }
