@@ -319,6 +319,36 @@ trix-editor {
     }
 }
 
+/* Distraction-free variant used by the blog create/edit form */
+.blog-editor trix-toolbar {
+    /* Floats just below the editor's 3.5rem top bar while scrolling. */
+    @apply sticky top-16 z-[5] -mx-2 mb-8 rounded-xl border border-line bg-surface/90 px-2 py-1 shadow-card backdrop-blur-md;
+
+    & .trix-button-row {
+        @apply gap-x-2;
+    }
+
+    & .trix-button-group {
+        @apply mb-0 border-0 bg-transparent;
+    }
+
+    & .trix-button {
+        @apply rounded-md border-0;
+    }
+}
+
+.blog-editor trix-editor {
+    @apply min-h-[50vh] rounded-none border-0 bg-transparent p-0 shadow-none;
+
+    &:focus {
+        @apply border-0 ring-0;
+    }
+
+    &:empty:not(:focus)::before {
+        @apply text-ink-subtle/60;
+    }
+}
+
 @layer utilities {
     @keyframes fadeInUp {
         0% {

@@ -1,6 +1,20 @@
+{{-- Shows `show-message` events from Livewire, and a `toast` message flashed to the session before a redirect. --}}
 <div
-    x-data="{ show: false, message: '', type: 'success', timeout: null }"
-    x-on:show-message.window="show = true; message = $event.detail.message; type = $event.detail.type; clearTimeout(timeout); timeout = setTimeout(() => show = false, 3500)"
+    x-data="{
+        show: false,
+        message: '',
+        type: 'success',
+        timeout: null,
+        notify(message, type = 'success') {
+            this.message = message;
+            this.type = type;
+            this.show = true;
+            clearTimeout(this.timeout);
+            this.timeout = setTimeout(() => this.show = false, 3500);
+        },
+    }"
+    @if(session()->has('toast')) x-init="notify(@js(session('toast')))" @endif
+    x-on:show-message.window="notify($event.detail.message, $event.detail.type)"
     x-show="show"
     x-transition:enter="transition ease-out duration-300"
     x-transition:enter-start="opacity-0 translate-y-2 scale-95"

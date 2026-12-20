@@ -1,17 +1,23 @@
 <div>
     <x-dashboard.heading title="Settings" description="Manage your public profile and account security." />
 
-    <section class="mt-6">
-        <x-dashboard.heading title="Profile" description="Update your public name, photo and bio." />
-        <div class="mt-6">
-            <livewire:dashboard.profile.index/>
-        </div>
-    </section>
+    <div class="divide-y divide-line">
+        <section class="grid grid-cols-1 gap-5 py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+            <div>
+                <h2 class="font-semibold text-ink">Profile</h2>
+                <p class="mt-1 text-sm text-ink-muted">Your photo, name and bio appear on the About page.</p>
+            </div>
 
-    <section class="mt-10">
-        <x-dashboard.heading title="Password" description="Use a long, unique password to keep your account secure." />
-        <div class="mt-6">
-            <livewire:dashboard.profile.password/>
-        </div>
-    </section>
+            <livewire:dashboard.profile.index />
+        </section>
+
+        <section class="grid grid-cols-1 gap-5 py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+            <div>
+                <h2 class="font-semibold text-ink">Password</h2>
+                <p class="mt-1 text-sm text-ink-muted">Use a long, unique password to keep your account secure.</p>
+            </div>
+
+            <livewire:dashboard.profile.password />
+        </section>
+    </div>
 </div>

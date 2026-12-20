@@ -92,3 +92,73 @@ it('includes the editor attachment upload script on blog editor pages', function
     'create page' => fn () => route('dashboard.blogs.create'),
     'edit page' => fn () => route('dashboard.blogs.edit', Blog::factory()->create()),
 ]);
+
+it('opens the new post for editing after it is created', function (string $status, string $message) {
+    $response = $this->post(route('dashboard.blogs.store'), [
+        'title' => 'A fresh post',
+        'details' => '<div>Hello</div>',
+        'status' => $status,
+    ]);
+
+    $blog = Blog::where('title', 'A fresh post')->sole();
+    $response->assertRedirect(route('dashboard.blogs.edit', $blog))
+        ->assertSessionHas('toast', $message);
+    expect($blog->status)->toBe(BlogStatus::from($status));
+})->with([
+    'published' => [BlogStatus::PUBLISHED->value, 'Post published.'],
+    'drafted' => [BlogStatus::DRAFTED->value, 'Draft saved.'],
+]);
+
+it('saves changes to a post with a message for its new status', function (string $from, string $to, string $message) {
+    $blog = Blog::factory()->create(['status' => $from]);
+
+    $response = $this->from(route('dashboard.blogs.edit', $blog))->put(route('dashboard.blogs.update', $blog), [
+        'title' => 'Renamed post',
+        'details' => '<div>Updated</div>',
+        'status' => $to,
+    ]);
+
+    $response->assertRedirect(route('dashboard.blogs.edit', $blog))
+        ->assertSessionHas('toast', $message);
+    expect($blog->fresh())
+        ->title->toBe('Renamed post')
+        ->status->toBe(BlogStatus::from($to));
+})->with([
+    'publishing a draft' => [BlogStatus::DRAFTED->value, BlogStatus::PUBLISHED->value, 'Post published.'],
+    'updating a published post' => [BlogStatus::PUBLISHED->value, BlogStatus::PUBLISHED->value, 'Changes saved.'],
+    'moving a post to drafts' => [BlogStatus::PUBLISHED->value, BlogStatus::DRAFTED->value, 'Draft saved.'],
+]);
+
+it('rejects a banner that is not an image', function () {
+    $response = $this->post(route('dashboard.blogs.store'), [
+        'title' => 'A fresh post',
+        'details' => '<div>Hello</div>',
+        'status' => BlogStatus::PUBLISHED->value,
+        'banner' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf'),
+    ]);
+
+    $response->assertSessionHasErrors('banner');
+    expect(Blog::count())->toBe(0);
+});
+
+it('offers status-appropriate actions on the edit page', function (string $status, string $secondary, string $primary) {
+    $blog = Blog::factory()->create(['status' => $status]);
+
+    $response = $this->get(route('dashboard.blogs.edit', $blog));
+
+    $response->assertOk()->assertSeeInOrder([$secondary, $primary]);
+})->with([
+    'published post' => [BlogStatus::PUBLISHED->value, 'Unpublish', 'Update'],
+    'drafted post' => [BlogStatus::DRAFTED->value, 'Save draft', 'Publish'],
+    'archived post' => [BlogStatus::ARCHIVED->value, 'Save draft', 'Publish'],
+]);
+
+it('shows the saved message as a toast after creating a post', function () {
+    $response = $this->followingRedirects()->post(route('dashboard.blogs.store'), [
+        'title' => 'A fresh post',
+        'details' => '<div>Hello</div>',
+        'status' => BlogStatus::DRAFTED->value,
+    ]);
+
+    $response->assertOk()->assertSee("notify('Draft saved.')", false);
+});

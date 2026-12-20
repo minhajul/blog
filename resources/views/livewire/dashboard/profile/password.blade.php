@@ -1,38 +1,16 @@
-<form wire:submit.prevent="update">
-    <div class="card p-5">
+<form wire:submit="update" class="card">
+    <div class="space-y-5 p-5 sm:p-6">
+        <flux:input type="password" label="Current password" wire:model="current_password" autocomplete="current-password" viewable />
 
-        @include('errors.message')
-
-        <div class="grid grid-cols-6 gap-6">
-            <div class="col-span-6">
-                <flux:input
-                    type="password"
-                    label="Current Password"
-                    wire:model="current_password"
-                />
-            </div>
-
-            <div class="col-span-6">
-                <flux:input
-                    type="password"
-                    label="New Password"
-                    wire:model="password"
-                />
-            </div>
-
-            <div class="col-span-6">
-                <flux:input
-                    type="password"
-                    label="Confirm Password"
-                    wire:model="password_confirmation"
-                />
-            </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+            <flux:input type="password" label="New password" wire:model="password" autocomplete="new-password" viewable />
+            <flux:input type="password" label="Confirm new password" wire:model="password_confirmation" autocomplete="new-password" viewable />
         </div>
 
-        <div class="mt-6 flex items-center justify-end border-t border-line pt-5">
-            <flux:button type="submit" variant="primary">
-                Change Password
-            </flux:button>
-        </div>
+        <p class="text-xs text-ink-subtle">At least 6 characters.</p>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 rounded-b-2xl border-t border-line bg-surface-raised/40 px-5 py-3 sm:px-6">
+        <flux:button type="submit" variant="primary" size="sm">Update password</flux:button>
     </div>
 </form>

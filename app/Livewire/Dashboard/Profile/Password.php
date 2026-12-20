@@ -4,56 +4,34 @@ declare(strict_types=1);
 
 namespace App\Livewire\Dashboard\Profile;
 
-use App\Models\User;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 use Livewire\Component;
 
 final class Password extends Component
 {
-    public $current_password;
+    public string $current_password = '';
 
-    public $password;
+    public string $password = '';
 
-    public $password_confirmation;
+    public string $password_confirmation = '';
 
-    protected $rules = [
-        'current_password' => 'required',
-        'password' => 'required|confirmed|min:6',
-    ];
-
-    public function mount()
+    public function update(): void
     {
-        $this->current_password = '';
-        $this->password = '';
-        $this->password_confirmation = '';
-    }
+        $this->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', 'min:6'],
+        ]);
 
-    public function update(): RedirectResponse
-    {
-        $this->validate();
-
-        $user = User::find(auth()->id());
-
-        if (! Hash::check($this->current_password, $user->password)) {
-            $this->reset();
-            session()->flash('error', 'Your current password is wrong!');
-
-            return redirect()->back();
-        }
-
-        $user->update([
+        auth()->user()->update([
             'password' => $this->password,
         ]);
 
         $this->reset();
 
-        session()->flash('success', 'You have changed your password!');
-
-        return redirect()->back();
+        $this->dispatch('show-message', message: 'Password updated.', type: 'success');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.dashboard.profile.password');
     }

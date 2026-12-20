@@ -53,7 +53,9 @@ final class Index extends Component
 
         $user->update($validated);
 
-        session()->flash('success', 'Profile updated.');
+        $this->reset('avatar');
+
+        $this->dispatch('show-message', message: 'Profile updated.', type: 'success');
     }
 
     public function render()

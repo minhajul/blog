@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\BlogStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,17 +34,17 @@ final class Blog extends Model
     // Scopes
     public function scopePublished(Builder $builder): Builder
     {
-        return $builder->where('status', 'published');
+        return $builder->where('status', BlogStatus::PUBLISHED);
     }
 
     public function scopeDrafted(Builder $builder): Builder
     {
-        return $builder->where('status', 'drafted');
+        return $builder->where('status', BlogStatus::DRAFTED);
     }
 
     public function scopeArchived(Builder $builder): Builder
     {
-        return $builder->where('status', 'archived');
+        return $builder->where('status', BlogStatus::ARCHIVED);
     }
 
     // Methods
@@ -70,22 +71,22 @@ final class Blog extends Model
 
     public function isPublished(): bool
     {
-        return $this->status === 'published';
+        return $this->status === BlogStatus::PUBLISHED;
     }
 
     public function isDrafted(): bool
     {
-        return $this->status === 'drafted';
+        return $this->status === BlogStatus::DRAFTED;
     }
 
     public function isArchived(): bool
     {
-        return $this->status === 'archived';
+        return $this->status === BlogStatus::ARCHIVED;
     }
 
     public function markAsArchived()
     {
-        $this->update(['status' => 'archived']);
+        $this->update(['status' => BlogStatus::ARCHIVED]);
     }
 
     protected static function boot()
@@ -106,6 +107,16 @@ final class Blog extends Model
 
             $table->slug = $slug;
         });
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => BlogStatus::class,
+        ];
     }
 
     // Accessor
