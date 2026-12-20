@@ -91,8 +91,7 @@ it('loads top posts without their details but still shows reading time', functio
 
     $component = Livewire::actingAs($user)->test(Dashboard::class);
 
-    $component->assertViewHas('topPosts', fn ($posts) => ! array_key_exists('details', $posts->first()->getAttributes())
-        && $posts->first()->readingTimeInMinutes() === 3)
+    $component->assertViewHas('topPosts', fn ($posts) => ! array_key_exists('details', $posts->first()->getAttributes()))
         ->assertSee('3 min read');
 });
 

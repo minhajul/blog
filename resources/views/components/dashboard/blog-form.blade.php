@@ -5,7 +5,7 @@
 @php
     $isPublished = $blog?->isPublished() ?? false;
     $currentCover = $blog?->banner_path ? $blog->bannerUrl() : null;
-    $readingTime = $blog?->readingTimeInMinutes();
+    $readingTime = $blog?->reading_time;
 @endphp
 
 <form
@@ -176,7 +176,7 @@
 
                 function rejectAttachment(message) {
                     attachment.remove()
-                    window.dispatchEvent(new CustomEvent('show-message', { detail: { message, type: 'error' } }))
+                    Livewire.dispatch('show-message', { message, type: 'error' })
                 }
             }
 
@@ -196,15 +196,12 @@
                 xhr.addEventListener("load", function () {
                     let url = xhr.response?.url;
 
-                    if (xhr.status < 200 || xhr.status >= 300 || ! url) {
-                        errorCallback(uploadErrorMessage(xhr))
+                    if (! url) {
+                        errorCallback(xhr.response?.errors?.file?.[0] || xhr.response?.message || "The image could not be uploaded.")
                         return
                     }
 
-                    successCallback({
-                        url: url,
-                        href: url + "?content-disposition=attachment"
-                    })
+                    successCallback({ url, href: url + "?content-disposition=attachment" })
                 })
 
                 xhr.addEventListener("error", function () {
@@ -212,16 +209,6 @@
                 })
 
                 xhr.send(formData)
-            }
-
-            function uploadErrorMessage(xhr) {
-                let errors = xhr.response?.errors?.file;
-
-                if (errors && errors.length) {
-                    return errors[0]
-                }
-
-                return xhr.response?.message || "The image could not be uploaded."
             }
 
             function createFormData(file) {

@@ -42,10 +42,7 @@ it('guest cannot read an unpublished blog', function (BlogStatus $status) {
         ->assertNotFound();
 
     expect($blog->fresh()->hit_count)->toBe(0);
-})->with([
-    'drafted' => BlogStatus::DRAFTED,
-    'archived' => BlogStatus::ARCHIVED,
-]);
+})->with('unpublished statuses');
 
 it('authenticated user can preview an unpublished blog without counting a read', function (BlogStatus $status) {
     $blog = Blog::factory()->create(['status' => $status->value, 'hit_count' => 0]);
@@ -56,7 +53,9 @@ it('authenticated user can preview an unpublished blog without counting a read',
         ->assertSee($blog->title);
 
     expect($blog->fresh()->hit_count)->toBe(0);
-})->with([
+})->with('unpublished statuses');
+
+dataset('unpublished statuses', [
     'drafted' => BlogStatus::DRAFTED,
     'archived' => BlogStatus::ARCHIVED,
 ]);

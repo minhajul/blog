@@ -46,14 +46,13 @@ describe('Blog Model', function () {
             'details' => '<p>'.str_repeat('word ', 401).'</p>',
         ]);
 
-        expect($blog->readingTimeInMinutes())->toBe(3)
-            ->and($blog->fresh()->reading_time)->toBe(3);
+        expect($blog->fresh()->reading_time)->toBe(3);
     });
 
     it('reports at least one minute of reading time for short posts', function () {
         $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
 
-        expect($blog->readingTimeInMinutes())->toBe(1);
+        expect($blog->fresh()->reading_time)->toBe(1);
     });
 
     it('recomputes reading time when the details change', function () {

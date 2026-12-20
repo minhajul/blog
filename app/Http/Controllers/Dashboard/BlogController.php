@@ -10,6 +10,7 @@ use App\Http\Requests\EditorImageUploadRequest;
 use App\Models\Blog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -24,7 +25,7 @@ final class BlogController extends Controller
     {
         $blog = Blog::create([
             ...$request->only(['title', 'details', 'status']),
-            'banner_path' => $request->hasFile('banner') ? $this->storeBanner($request) : null,
+            'banner_path' => $request->hasFile('banner') ? $this->storeImage($request->file('banner')) : null,
         ]);
 
         session()->flash('toast', $blog->isPublished() ? 'Post published.' : 'Draft saved.');
@@ -43,7 +44,7 @@ final class BlogController extends Controller
 
         $blog->update([
             ...$request->only(['title', 'details', 'status']),
-            ...($request->hasFile('banner') ? ['banner_path' => $this->storeBanner($request)] : []),
+            ...($request->hasFile('banner') ? ['banner_path' => $this->storeImage($request->file('banner'))] : []),
         ]);
 
         session()->flash('toast', match (true) {
@@ -60,7 +61,7 @@ final class BlogController extends Controller
      */
     public function upload(EditorImageUploadRequest $request): JsonResponse
     {
-        $path = $request->file('file')->store('blog', 'public');
+        $path = $this->storeImage($request->file('file'));
 
         return response()->json([
             'url' => Storage::disk('public')->url($path),
@@ -68,10 +69,10 @@ final class BlogController extends Controller
     }
 
     /**
-     * Store an uploaded banner under a random file name and return its path.
+     * Store a banner or editor image on the public disk under a generated name and return its path.
      */
-    private function storeBanner(BlogRequest $request): string
+    private function storeImage(UploadedFile $image): string
     {
-        return $request->file('banner')->store('blog', 'public');
+        return $image->store('blog', 'public');
     }
 }

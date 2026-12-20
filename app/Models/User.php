@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 final class User extends Authenticatable implements MustVerifyEmail
 {
@@ -37,7 +38,7 @@ final class User extends Authenticatable implements MustVerifyEmail
     public function avatarUrl(): string
     {
         if ($this->hasAvatar()) {
-            return asset($this->avatar_url);
+            return Storage::disk('public')->url($this->avatar_url);
         }
 
         return 'https://placehold.co/150x150';

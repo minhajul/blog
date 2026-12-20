@@ -10,7 +10,7 @@ A lightweight, open-source blogging platform built for personal use with Laravel
 - **Projects showcase** — Display your projects on a dedicated page
 - **Experiences** — Share your professional experiences
 - **Dashboard** — Admin panel to manage all content, contacts, and subscribers
-- **Authentication** — Full auth flow with login and registration
+- **Authentication** — Login, password reset and email verification (public sign-ups are closed)
 
 ### Tech Stack
 

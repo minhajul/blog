@@ -33,16 +33,6 @@ final class Blog extends Model
         'short_details',
     ];
 
-    /**
-     * Estimate how long the given post body takes to read, assuming 200 words per minute.
-     */
-    public static function estimateReadingTime(?string $details): int
-    {
-        $wordCount = str_word_count(strip_tags((string) $details));
-
-        return max(1, (int) ceil($wordCount / 200));
-    }
-
     // Scopes
     public function scopePublished(Builder $builder): Builder
     {
@@ -72,14 +62,6 @@ final class Blog extends Model
         }
 
         return 'https://picsum.photos/seed/picsum/450/250';
-    }
-
-    /**
-     * How long the post takes to read, stored in `reading_time` whenever the details change.
-     */
-    public function readingTimeInMinutes(): int
-    {
-        return (int) $this->reading_time;
     }
 
     public function isPublished(): bool
@@ -145,5 +127,15 @@ final class Blog extends Model
         return Attribute::make(
             get: fn (mixed $value, array $attributes) => Str::limit(strip_tags($attributes['details']), 200)
         );
+    }
+
+    /**
+     * Estimate how long the given post body takes to read, assuming 200 words per minute.
+     */
+    private static function estimateReadingTime(?string $details): int
+    {
+        $wordCount = str_word_count(strip_tags((string) $details));
+
+        return max(1, (int) ceil($wordCount / 200));
     }
 }

@@ -42,11 +42,8 @@
     </div>
 
     <div class="flex items-center justify-end gap-3 rounded-b-2xl border-t border-line bg-surface-raised/40 px-5 py-3 sm:px-6">
-        @if($avatar)
-            <span wire:key="unsaved-avatar" class="text-xs text-ink-subtle">Unsaved changes</span>
-        @else
-            <span wire:key="unsaved-fields" wire:dirty class="text-xs text-ink-subtle">Unsaved changes</span>
-        @endif
+        {{-- wire:dirty can't see a pending photo upload, so show the hint outright while one is selected. --}}
+        <span wire:key="unsaved-{{ $avatar ? 'avatar' : 'fields' }}" @unless($avatar) wire:dirty @endunless class="text-xs text-ink-subtle">Unsaved changes</span>
         <flux:button type="submit" variant="primary" size="sm">Save profile</flux:button>
     </div>
 </form>

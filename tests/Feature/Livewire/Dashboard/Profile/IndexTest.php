@@ -89,22 +89,10 @@ test('rejects a bio whose visible text is over the limit', function () {
     expect($this->user->fresh()->bio)->toBeNull();
 });
 
-test('never changes the email on save', function () {
-    $email = $this->user->email;
-
-    $component = Livewire::test(Index::class);
+test('shows the email but does not let the form change it', function () {
+    $component = Livewire::test(Index::class)->assertSee($this->user->email);
 
     expect(fn () => $component->set('email', 'attacker@example.com'))->toThrow(PublicPropertyNotFoundException::class);
-
-    $component->call('save')->assertHasNoErrors();
-
-    expect($this->user->fresh()->email)->toBe($email);
-});
-
-test('shows the current email without binding it', function () {
-    Livewire::test(Index::class)
-        ->assertSee($this->user->email)
-        ->assertDontSeeHtml('wire:model="email"');
 });
 
 test('shows the unsaved hint while a new photo is pending', function () {

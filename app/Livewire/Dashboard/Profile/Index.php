@@ -17,10 +17,6 @@ final class Index extends Component
 {
     use WithFileUploads;
 
-    private const int BIO_MAX_TEXT_LENGTH = 1000;
-
-    private const int BIO_MAX_HTML_LENGTH = 10000;
-
     #[Validate('required|string|max:255')]
     public string $name = '';
 
@@ -75,10 +71,10 @@ final class Index extends Component
             'bio' => [
                 'nullable',
                 'string',
-                'max:'.self::BIO_MAX_HTML_LENGTH,
+                'max:10000',
                 function (string $attribute, mixed $value, Closure $fail): void {
-                    if (mb_strlen($this->visibleText((string) $value)) > self::BIO_MAX_TEXT_LENGTH) {
-                        $fail('The bio may not be longer than '.number_format(self::BIO_MAX_TEXT_LENGTH).' characters.');
+                    if (mb_strlen(mb_trim(html_entity_decode(strip_tags((string) $value)))) > 1000) {
+                        $fail('The bio may not be longer than 1,000 characters.');
                     }
                 },
             ],
@@ -93,11 +89,6 @@ final class Index extends Component
         return [
             'bio.max' => 'The bio has too much formatting. Please shorten it.',
         ];
-    }
-
-    private function visibleText(string $html): string
-    {
-        return mb_trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
     private function generateAvatarFileName(string $userName, string $extension): string

@@ -18,12 +18,13 @@ return new class extends Migration
         Schema::table('blogs', function (Blueprint $table) {
             $table->unsignedSmallInteger('reading_time')->default(1)->after('details');
 
+            // The composite index also serves every query the single-column status index did.
             $table->index(['status', 'hit_count']);
+            $table->dropIndex(['status']);
         });
 
         DB::table('blogs')
             ->select(['id', 'details'])
-            ->orderBy('id')
             ->chunkById(100, function (Collection $blogs): void {
                 foreach ($blogs as $blog) {
                     DB::table('blogs')
@@ -39,6 +40,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('blogs', function (Blueprint $table) {
+            $table->index('status');
             $table->dropIndex(['status', 'hit_count']);
             $table->dropColumn('reading_time');
         });
