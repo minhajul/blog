@@ -125,7 +125,7 @@
             <div class="relative isolate">
                 <x-backdrop-glow height="h-72" class="opacity-70" />
 
-                <div class="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+                <div class="mx-auto w-full max-w-6xl px-5 pt-5 pb-10 sm:px-8 sm:pt-6">
                     {{ $slot }}
                 </div>
             </div>
