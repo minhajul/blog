@@ -41,17 +41,35 @@ describe('Blog Model', function () {
     });
 
     it('estimates reading time from the words in the details', function () {
-        $blog = Blog::factory()->make([
+        $blog = Blog::factory()->create([
             'details' => '<p>'.str_repeat('word ', 401).'</p>',
         ]);
 
-        expect($blog->readingTimeInMinutes())->toBe(3);
+        expect($blog->readingTimeInMinutes())->toBe(3)
+            ->and($blog->fresh()->reading_time)->toBe(3);
     });
 
     it('reports at least one minute of reading time for short posts', function () {
-        $blog = Blog::factory()->make(['details' => '<p>Hello</p>']);
+        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
 
         expect($blog->readingTimeInMinutes())->toBe(1);
+    });
+
+    it('recomputes reading time when the details change', function () {
+        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
+
+        $blog->update(['details' => str_repeat('word ', 201)]);
+
+        expect($blog->fresh()->reading_time)->toBe(2);
+    });
+
+    it('keeps the stored reading time when the details are unchanged', function () {
+        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
+        Blog::query()->whereKey($blog->id)->update(['reading_time' => 7]);
+
+        $blog->fresh()->update(['title' => 'A new title']);
+
+        expect($blog->fresh()->reading_time)->toBe(7);
     });
 
     it('marks blog as archived', function () {

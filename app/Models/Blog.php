@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
+ * @property int $reading_time
  * @property-read string $short_details
  */
 final class Blog extends Model
@@ -30,6 +31,16 @@ final class Blog extends Model
     protected $appends = [
         'short_details',
     ];
+
+    /**
+     * Estimate how long the given post body takes to read, assuming 200 words per minute.
+     */
+    public static function estimateReadingTime(?string $details): int
+    {
+        $wordCount = str_word_count(strip_tags((string) $details));
+
+        return max(1, (int) ceil($wordCount / 200));
+    }
 
     // Scopes
     public function scopePublished(Builder $builder): Builder
@@ -60,13 +71,11 @@ final class Blog extends Model
     }
 
     /**
-     * Estimate how long the post takes to read, assuming 200 words per minute.
+     * How long the post takes to read, stored in `reading_time` whenever the details change.
      */
     public function readingTimeInMinutes(): int
     {
-        $wordCount = str_word_count(strip_tags((string) $this->details));
-
-        return max(1, (int) ceil($wordCount / 200));
+        return (int) $this->reading_time;
     }
 
     public function isPublished(): bool
@@ -107,6 +116,12 @@ final class Blog extends Model
 
             $table->slug = $slug;
         });
+
+        self::saving(function (Blog $blog): void {
+            if ($blog->isDirty('details')) {
+                $blog->reading_time = self::estimateReadingTime($blog->details);
+            }
+        });
     }
 
     /**
@@ -116,6 +131,7 @@ final class Blog extends Model
     {
         return [
             'status' => BlogStatus::class,
+            'reading_time' => 'integer',
         ];
     }
 
