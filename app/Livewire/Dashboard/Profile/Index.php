@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire\Dashboard\Profile;
 
+use Closure;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -16,12 +17,13 @@ final class Index extends Component
 {
     use WithFileUploads;
 
+    private const int BIO_MAX_TEXT_LENGTH = 1000;
+
+    private const int BIO_MAX_HTML_LENGTH = 10000;
+
     #[Validate('required|string|max:255')]
     public string $name = '';
 
-    public string $email = '';
-
-    #[Validate('nullable|string|max:1000')]
     public ?string $bio = null;
 
     #[Validate('nullable|image|max:2048')]
@@ -32,11 +34,10 @@ final class Index extends Component
         $user = auth()->user();
 
         $this->name = $user->name;
-        $this->email = $user->email;
         $this->bio = $user->bio;
     }
 
-    public function save()
+    public function save(): void
     {
         $user = auth()->user();
 
@@ -58,16 +59,45 @@ final class Index extends Component
         $this->dispatch('show-message', message: 'Profile updated.', type: 'success');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.dashboard.profile.index');
     }
 
+    /**
+     * The bio is Trix HTML, so the visible text is capped separately from the raw markup.
+     *
+     * @return array<string, array<int, string|Closure>>
+     */
     protected function rules(): array
     {
         return [
-            'email' => ['required', 'email', Rule::unique('users')->ignore(auth()->id())],
+            'bio' => [
+                'nullable',
+                'string',
+                'max:'.self::BIO_MAX_HTML_LENGTH,
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (mb_strlen($this->visibleText((string) $value)) > self::BIO_MAX_TEXT_LENGTH) {
+                        $fail('The bio may not be longer than '.number_format(self::BIO_MAX_TEXT_LENGTH).' characters.');
+                    }
+                },
+            ],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return [
+            'bio.max' => 'The bio has too much formatting. Please shorten it.',
+        ];
+    }
+
+    private function visibleText(string $html): string
+    {
+        return mb_trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
     private function generateAvatarFileName(string $userName, string $extension): string
