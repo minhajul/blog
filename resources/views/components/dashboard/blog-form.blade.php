@@ -40,48 +40,6 @@
         @method('PUT')
     @endif
 
-    <header class="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-line bg-surface/85 px-3 backdrop-blur-md sm:gap-3 sm:px-5">
-        <flux:sidebar.toggle icon="bars-2" class="lg:hidden" />
-
-        <a href="{{ route('dashboard.blogs.index') }}" class="inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm font-medium text-ink-muted transition hover:text-ink">
-            <flux:icon.arrow-left variant="micro" />
-            Blogs
-        </a>
-
-        <span class="h-4 w-px bg-line max-sm:hidden"></span>
-
-        <div class="flex min-w-0 items-center gap-2 text-sm max-sm:hidden">
-            @if($status)
-                <flux:badge size="sm" :color="$status->badgeColor()">{{ $status->label() }}</flux:badge>
-                <span class="truncate text-ink-subtle">Saved <time datetime="{{ $blog->updated_at->toIso8601String() }}">{{ $blog->updated_at->diffForHumans() }}</time></span>
-            @else
-                <span class="chip">New post</span>
-            @endif
-        </div>
-
-        <flux:spacer />
-
-        <x-theme-toggle class="max-md:hidden" />
-
-        @if($isPublished)
-            <flux:button :href="route('blog.show', $blog)" target="_blank" variant="ghost" size="sm" icon="arrow-up-right" class="max-md:hidden">View</flux:button>
-        @endif
-
-        @if($blog)
-            <flux:modal.trigger name="post-details">
-                <flux:button variant="ghost" size="sm" icon="information-circle" icon:variant="outline" aria-label="Post details" />
-            </flux:modal.trigger>
-        @endif
-
-        @if($isPublished)
-            <flux:button type="submit" name="status" :value="\App\Enums\BlogStatus::DRAFTED->value" variant="ghost" size="sm" class="max-sm:hidden">Unpublish</flux:button>
-            <flux:button type="submit" name="status" :value="\App\Enums\BlogStatus::PUBLISHED->value" variant="primary" size="sm">Update</flux:button>
-        @else
-            <flux:button type="submit" name="status" :value="\App\Enums\BlogStatus::DRAFTED->value" variant="ghost" size="sm">Save draft</flux:button>
-            <flux:button type="submit" name="status" :value="\App\Enums\BlogStatus::PUBLISHED->value" variant="primary" size="sm">Publish</flux:button>
-        @endif
-    </header>
-
     <div class="mx-auto w-full max-w-3xl px-5 pt-8 pb-32 sm:px-8 sm:pt-12">
         @if($errors->any())
             <x-alert type="error" icon="x-circle" class="mb-8">

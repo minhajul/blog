@@ -1,6 +1,8 @@
 @props([
     'title' => null,
     'focus' => false,
+    'bar' => null,
+    'actions' => null,
 ])
 
 @php
@@ -31,7 +33,6 @@
 
     [$footerItems, $mainItems] = $navigation->partition(fn (array $item): bool => $item['footer'] ?? false);
 
-    $overview = $navigation->first();
     $currentSection = $navigation->firstWhere('isCurrent', true);
 
     $user = auth()->user();
@@ -41,10 +42,7 @@
     <flux:sidebar
         sticky
         collapsible="mobile"
-        :class="\Illuminate\Support\Arr::toCssClasses([
-            'max-lg:border-e max-lg:border-line max-lg:bg-surface',
-            'lg:border-e lg:border-line' => $focus,
-        ])"
+        class="border-e border-line max-lg:bg-surface"
     >
         <flux:sidebar.header>
             <a href="{{ route('dashboard') }}" wire:navigate class="rounded-lg px-1">
@@ -89,45 +87,48 @@
         </a>
     </flux:sidebar>
 
-    @if($focus)
-        <flux:main class="min-h-dvh bg-surface p-0!">
-            {{ $slot }}
-        </flux:main>
-    @else
-        <flux:header class="border-b border-line bg-canvas/80 backdrop-blur-md lg:hidden">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+    <flux:main class="min-h-dvh bg-surface p-0!">
+        <header class="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-line bg-surface/85 px-3 backdrop-blur-md sm:gap-3 sm:px-5">
+            <flux:sidebar.toggle icon="bars-2" class="lg:hidden" />
 
-            <a href="{{ route('dashboard') }}" wire:navigate class="ms-2">
-                <x-application-logo />
-            </a>
+            <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+                @isset($bar)
+                    {{ $bar }}
+                @elseif($currentSection && $currentPath !== $currentSection['path'])
+                    <a href="{{ $currentSection['url'] }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm font-medium text-ink-muted transition hover:text-ink">
+                        <flux:icon.arrow-left variant="micro" />
+                        {{ $currentSection['label'] }}
+                    </a>
+
+                    @if($title)
+                        <span class="h-4 w-px shrink-0 bg-line"></span>
+                        <span class="chip truncate">{{ $title }}</span>
+                    @endif
+                @elseif($currentSection)
+                    <span class="inline-flex items-center gap-2 px-1.5 text-sm font-medium text-ink">
+                        <flux:icon :icon="$currentSection['icon']" variant="micro" class="text-ink-subtle" />
+                        {{ $currentSection['label'] }}
+                    </span>
+                @endif
+            </div>
 
             <flux:spacer />
 
-            <x-theme-toggle />
-        </flux:header>
+            <x-theme-toggle :class="$actions ? 'max-md:hidden' : null" />
 
-        <flux:main inset class="relative isolate overflow-hidden bg-surface lg:ms-0 lg:border-line lg:shadow-card">
-            <x-backdrop-glow height="h-72" class="opacity-70" />
+            {{ $actions ?? '' }}
+        </header>
 
-            <div class="mx-auto w-full max-w-6xl">
-                <div class="mb-8 flex items-center justify-between gap-4">
-                    <flux:breadcrumbs>
-                        <flux:breadcrumbs.item :href="$overview['url']" wire:navigate>{{ __('Dashboard') }}</flux:breadcrumbs.item>
+        @if($focus)
+            {{ $slot }}
+        @else
+            <div class="relative isolate">
+                <x-backdrop-glow height="h-72" class="opacity-70" />
 
-                        @if($currentSection && $currentSection !== $overview)
-                            <flux:breadcrumbs.item :href="$currentSection['url']" wire:navigate>{{ $currentSection['label'] }}</flux:breadcrumbs.item>
-
-                            @if($title && $currentPath !== $currentSection['path'])
-                                <flux:breadcrumbs.item>{{ $title }}</flux:breadcrumbs.item>
-                            @endif
-                        @endif
-                    </flux:breadcrumbs>
-
-                    <x-theme-toggle class="max-lg:hidden" />
+                <div class="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+                    {{ $slot }}
                 </div>
-
-                {{ $slot }}
             </div>
-        </flux:main>
-    @endif
+        @endif
+    </flux:main>
 </x-layouts.document>
