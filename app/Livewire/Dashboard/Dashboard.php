@@ -8,6 +8,7 @@ use App\Enums\BlogStatus;
 use App\Models\Blog;
 use App\Models\Contact;
 use App\Models\Subscriber;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -21,13 +22,14 @@ final class Dashboard extends Component
     public function render(): View
     {
         $user = auth()->user();
-        $blogStatistics = $this->blogStatistics();
+        $postsByStatus = $this->postsByStatus();
+        $totalReads = (int) $postsByStatus->sum('total_reads');
 
         return view('livewire.dashboard.index', [
             'greeting' => $this->greeting(),
             'firstName' => str($user->name)->before(' ')->toString(),
-            'stats' => $this->stats($blogStatistics),
-            'totalReads' => (int) $blogStatistics->total_reads,
+            'stats' => $this->stats($postsByStatus, $totalReads),
+            'totalReads' => $totalReads,
             'topPosts' => Blog::published()->orderByDesc('hit_count')->limit(5)->get(),
         ]);
     }
@@ -45,57 +47,64 @@ final class Dashboard extends Component
     }
 
     /**
-     * Post counts per status and the total reads across every post.
+     * Post count and total reads for each blog status, keyed by status, in a single query.
      *
-     * @return object{published: int|string|null, drafted: int|string|null, archived: int|string|null, total_reads: int|string|null}
+     * @return Collection<string, object{status: string, posts: int|string, total_reads: int|string|null}>
      */
-    protected function blogStatistics(): object
+    protected function postsByStatus(): Collection
     {
-        return Blog::query()
-            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as published', [BlogStatus::PUBLISHED->value])
-            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as drafted', [BlogStatus::DRAFTED->value])
-            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as archived', [BlogStatus::ARCHIVED->value])
-            ->selectRaw('SUM(hit_count) as total_reads')
-            ->toBase()
-            ->first();
+        return Blog::toBase()
+            ->selectRaw('status, COUNT(*) as posts, SUM(hit_count) as total_reads')
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
     }
 
     /**
      * The headline numbers shown in the overview stat cards.
      *
-     * @param  object{published: int|string|null, drafted: int|string|null, archived: int|string|null, total_reads: int|string|null}  $blogs
+     * @param  Collection<string, object{status: string, posts: int|string, total_reads: int|string|null}>  $postsByStatus
      * @return list<array{label: string, value: int, hint: string, icon: string, url: string}>
      */
-    protected function stats(object $blogs): array
+    protected function stats(Collection $postsByStatus, int $totalReads): array
     {
-        $monthAgo = now()->subDays(30);
+        $postCount = fn (BlogStatus $status): int => (int) ($postsByStatus->get($status->value)?->posts ?? 0);
+        $drafts = $postCount(BlogStatus::DRAFTED);
+
+        $recentSince = now()->subDays(30);
+        $subscribers = Subscriber::toBase()
+            ->selectRaw('COUNT(verified_at) as verified, SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as recent', [$recentSince])
+            ->first();
+        $messages = Contact::toBase()
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as recent', [$recentSince])
+            ->first();
 
         return [
             [
                 'label' => 'Total reads',
-                'value' => (int) $blogs->total_reads,
+                'value' => $totalReads,
                 'hint' => 'Across every post',
                 'icon' => 'eye',
                 'url' => route('dashboard.blogs.index'),
             ],
             [
                 'label' => 'Published',
-                'value' => (int) $blogs->published,
-                'hint' => sprintf('%d %s · %d archived', (int) $blogs->drafted, Str::plural('draft', (int) $blogs->drafted), (int) $blogs->archived),
+                'value' => $postCount(BlogStatus::PUBLISHED),
+                'hint' => sprintf('%d %s · %d archived', $drafts, Str::plural('draft', $drafts), $postCount(BlogStatus::ARCHIVED)),
                 'icon' => 'newspaper',
                 'url' => route('dashboard.blogs.index'),
             ],
             [
                 'label' => 'Subscribers',
-                'value' => Subscriber::verified()->count(),
-                'hint' => sprintf('+%d in 30 days', Subscriber::where('created_at', '>=', $monthAgo)->count()),
+                'value' => (int) $subscribers->verified,
+                'hint' => sprintf('+%d in 30 days', (int) $subscribers->recent),
                 'icon' => 'envelope',
                 'url' => route('subscribers.index'),
             ],
             [
                 'label' => 'Messages',
-                'value' => Contact::count(),
-                'hint' => sprintf('+%d in 30 days', Contact::where('created_at', '>=', $monthAgo)->count()),
+                'value' => (int) $messages->total,
+                'hint' => sprintf('+%d in 30 days', (int) $messages->recent),
                 'icon' => 'chat-bubble-left-right',
                 'url' => route('contacts.index'),
             ],

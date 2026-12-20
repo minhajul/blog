@@ -29,9 +29,14 @@ final class User extends Authenticatable implements MustVerifyEmail
     ];
 
     // Methods
+    public function hasAvatar(): bool
+    {
+        return ! empty($this->avatar_url);
+    }
+
     public function avatarUrl(): string
     {
-        if (! empty($this->avatar_url)) {
+        if ($this->hasAvatar()) {
             return asset($this->avatar_url);
         }
 

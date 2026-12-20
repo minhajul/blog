@@ -1,7 +1,7 @@
 @php
     $leader = $topPosts->first();
     $runnersUp = $topPosts->skip(1);
-    $maxReads = max(1, (int) $topPosts->max('hit_count'));
+    $maxReads = max(1, (int) $leader?->hit_count);
     $shareOfReads = fn (int $reads): int => $totalReads > 0 ? (int) round($reads / $totalReads * 100) : 0;
 @endphp
 
@@ -20,10 +20,10 @@
 
     <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         @foreach($stats as $stat)
-            <a href="{{ $stat['url'] }}" wire:navigate class="card group p-4 transition hover:border-line-strong hover:shadow-card-hover sm:p-5">
+            <a href="{{ $stat['url'] }}" wire:navigate class="card-interactive group p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-3">
                     <span class="label-mono">{{ $stat['label'] }}</span>
-                    <span class="grid size-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <span class="icon-tile size-8 rounded-lg">
                         <flux:icon :icon="$stat['icon']" variant="micro" />
                     </span>
                 </div>
@@ -66,7 +66,7 @@
                         <h3 class="text-lg leading-snug font-semibold text-balance">
                             <a href="{{ route('dashboard.blogs.edit', $leader) }}" class="after:absolute after:inset-0">{{ $leader->title }}</a>
                         </h3>
-                        <p class="mt-1.5 font-mono text-xs text-white/70">{{ $leader->created_at->format('M j, Y') }} · {{ $leader->readingTimeInMinutes() }} min read</p>
+                        <p class="mt-1.5 font-mono text-xs text-white/70"><time datetime="{{ $leader->created_at->toDateString() }}">{{ $leader->created_at->format('M d, Y') }}</time> · {{ $leader->readingTimeInMinutes() }} min read</p>
 
                         <div class="mt-5 flex items-end justify-between gap-4 border-t border-white/15 pt-4">
                             <div>
@@ -84,13 +84,13 @@
                 <ol class="flex min-w-0 flex-col divide-y divide-line lg:col-span-3">
                     @forelse($runnersUp as $post)
                         <li wire:key="top-post-{{ $post->id }}" class="group flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
-                            <span class="w-5 shrink-0 font-mono text-xs text-ink-subtle tabular-nums">{{ str_pad((string) ($loop->iteration + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="w-5 shrink-0 font-mono text-xs text-ink-subtle tabular-nums">{{ sprintf('%02d', $loop->iteration + 1) }}</span>
 
                             <img src="{{ $post->bannerUrl() }}" alt="" class="hidden size-12 shrink-0 rounded-lg border border-line object-cover sm:block">
 
                             <div class="min-w-0 grow">
                                 <a href="{{ route('dashboard.blogs.edit', $post) }}" class="block truncate text-sm font-medium text-ink transition hover:text-primary">{{ $post->title }}</a>
-                                <p class="mt-0.5 truncate font-mono text-xs text-ink-subtle">{{ $post->created_at->format('M j, Y') }} · {{ $post->readingTimeInMinutes() }} min read</p>
+                                <p class="mt-0.5 truncate font-mono text-xs text-ink-subtle"><time datetime="{{ $post->created_at->toDateString() }}">{{ $post->created_at->format('M d, Y') }}</time> · {{ $post->readingTimeInMinutes() }} min read</p>
                                 <div class="mt-2 h-1 overflow-hidden rounded-full bg-surface-raised">
                                     <div class="h-full rounded-full bg-primary/70" style="width: {{ round($post->hit_count / $maxReads * 100) }}%"></div>
                                 </div>
