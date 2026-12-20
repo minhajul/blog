@@ -85,6 +85,26 @@ it('lists only published posts as top posts, most read first', function () {
     $component->assertViewHas('topPosts', fn ($posts) => $posts->pluck('hit_count')->all() === [50, 20, 5]);
 });
 
+it('shows each top post\'s share of all reads', function () {
+    $user = User::factory()->create();
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 30, 'title' => 'Leading post']);
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 6, 'title' => 'Runner up']);
+    Blog::factory()->create(['status' => BlogStatus::ARCHIVED->value, 'hit_count' => 4]);
+
+    $component = Livewire::actingAs($user)->test(Dashboard::class);
+
+    $component->assertSeeInOrder(['Leading post', '75%', 'of all reads', 'Runner up', '15%']);
+});
+
+it('shows an empty state when no posts are published', function () {
+    $user = User::factory()->create();
+    Blog::factory()->create(['status' => BlogStatus::DRAFTED->value]);
+
+    $component = Livewire::actingAs($user)->test(Dashboard::class);
+
+    $component->assertSee('No published posts yet');
+});
+
 it('greets the user according to the time of day', function (string $time, string $greeting) {
     $user = User::factory()->create(['name' => 'Ada Lovelace']);
     $this->travelTo(now()->setTimeFromTimeString($time));

@@ -21,11 +21,13 @@ final class Dashboard extends Component
     public function render(): View
     {
         $user = auth()->user();
+        $blogStatistics = $this->blogStatistics();
 
         return view('livewire.dashboard.index', [
             'greeting' => $this->greeting(),
             'firstName' => str($user->name)->before(' ')->toString(),
-            'stats' => $this->stats(),
+            'stats' => $this->stats($blogStatistics),
+            'totalReads' => (int) $blogStatistics->total_reads,
             'topPosts' => Blog::published()->orderByDesc('hit_count')->limit(5)->get(),
         ]);
     }
@@ -43,23 +45,29 @@ final class Dashboard extends Component
     }
 
     /**
-     * The headline numbers shown in the overview stat cards.
+     * Post counts per status and the total reads across every post.
      *
-     * @return list<array{label: string, value: int, hint: string, icon: string, url: string}>
+     * @return object{published: int|string|null, drafted: int|string|null, archived: int|string|null, total_reads: int|string|null}
      */
-    protected function stats(): array
+    protected function blogStatistics(): object
     {
-        /**
-         * @var object{published: int|string|null, drafted: int|string|null, archived: int|string|null, total_reads: int|string|null} $blogs
-         */
-        $blogs = Blog::query()
+        return Blog::query()
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as published', [BlogStatus::PUBLISHED->value])
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as drafted', [BlogStatus::DRAFTED->value])
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as archived', [BlogStatus::ARCHIVED->value])
             ->selectRaw('SUM(hit_count) as total_reads')
             ->toBase()
             ->first();
+    }
 
+    /**
+     * The headline numbers shown in the overview stat cards.
+     *
+     * @param  object{published: int|string|null, drafted: int|string|null, archived: int|string|null, total_reads: int|string|null}  $blogs
+     * @return list<array{label: string, value: int, hint: string, icon: string, url: string}>
+     */
+    protected function stats(object $blogs): array
+    {
         $monthAgo = now()->subDays(30);
 
         return [
