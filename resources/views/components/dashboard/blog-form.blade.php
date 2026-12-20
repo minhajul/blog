@@ -164,7 +164,7 @@
             })
 
             function uploadFileAttachment(attachment) {
-                uploadFile(attachment.file, setProgress, setAttributes)
+                uploadFile(attachment.file, setProgress, setAttributes, rejectAttachment)
 
                 function setProgress(progress) {
                     attachment.setUploadProgress(progress)
@@ -173,27 +173,55 @@
                 function setAttributes(attributes) {
                     attachment.setAttributes(attributes)
                 }
+
+                function rejectAttachment(message) {
+                    attachment.remove()
+                    window.dispatchEvent(new CustomEvent('show-message', { detail: { message, type: 'error' } }))
+                }
             }
 
-            function uploadFile(file, progressCallback, successCallback) {
+            function uploadFile(file, progressCallback, successCallback, errorCallback) {
                 let formData = createFormData(file);
                 let xhr = new XMLHttpRequest();
 
                 xhr.open("POST", HOST, true);
+                xhr.responseType = "json";
                 xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]').content);
+                xhr.setRequestHeader('Accept', 'application/json');
 
                 xhr.upload.addEventListener("progress", function (event) {
                     progressCallback(event.loaded / event.total * 100)
                 })
 
                 xhr.addEventListener("load", function () {
+                    let url = xhr.response?.url;
+
+                    if (xhr.status < 200 || xhr.status >= 300 || ! url) {
+                        errorCallback(uploadErrorMessage(xhr))
+                        return
+                    }
+
                     successCallback({
-                        url: xhr.responseText,
-                        href: xhr.responseText + "?content-disposition=attachment"
+                        url: url,
+                        href: url + "?content-disposition=attachment"
                     })
                 })
 
+                xhr.addEventListener("error", function () {
+                    errorCallback("The image could not be uploaded. Check your connection and try again.")
+                })
+
                 xhr.send(formData)
+            }
+
+            function uploadErrorMessage(xhr) {
+                let errors = xhr.response?.errors?.file;
+
+                if (errors && errors.length) {
+                    return errors[0]
+                }
+
+                return xhr.response?.message || "The image could not be uploaded."
             }
 
             function createFormData(file) {

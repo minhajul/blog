@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -59,12 +60,15 @@ final class Blog extends Model
     }
 
     // Methods
+    /**
+     * Get the public URL of the banner, or a placeholder image when the post has none.
+     */
     public function bannerUrl(): string
     {
         $banner = $this->banner_path;
 
         if (! empty($banner)) {
-            return asset($banner);
+            return Storage::disk('public')->url($banner);
         }
 
         return 'https://picsum.photos/seed/picsum/450/250';

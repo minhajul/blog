@@ -6,10 +6,11 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BlogRequest;
+use App\Http\Requests\EditorImageUploadRequest;
 use App\Models\Blog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 final class BlogController extends Controller
@@ -54,27 +55,16 @@ final class BlogController extends Controller
         return redirect()->back();
     }
 
-    public function upload(Request $request)
+    /**
+     * Store an image attached in the post editor under a generated name and return its public URL.
+     */
+    public function upload(EditorImageUploadRequest $request): JsonResponse
     {
-        if (! $request->hasFile('file')) {
-            return null;
-        }
+        $path = $request->file('file')->store('blog', 'public');
 
-        $fileNameWithExtension = $request->file('file')->getClientOriginalName();
-
-        $fileName = pathinfo($fileNameWithExtension, PATHINFO_FILENAME);
-
-        $extension = $request->file('file')->getClientOriginalExtension();
-
-        $fileNameToStore = $fileName.'_'.time().'.'.$extension;
-
-        $request->file('file')->storeAs('blog/', $fileNameToStore);
-
-        $path = asset('blog/'.$fileNameToStore);
-
-        echo $path;
-
-        exit;
+        return response()->json([
+            'url' => Storage::disk('public')->url($path),
+        ], 201);
     }
 
     /**
@@ -82,8 +72,6 @@ final class BlogController extends Controller
      */
     private function storeBanner(BlogRequest $request): string
     {
-        $banner = $request->file('banner');
-
-        return $banner->storeAs('blog', Str::random(5).'.'.$banner->extension());
+        return $request->file('banner')->store('blog', 'public');
     }
 }

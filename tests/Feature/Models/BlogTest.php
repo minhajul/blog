@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\BlogStatus;
 use App\Models\Blog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -70,6 +71,19 @@ describe('Blog Model', function () {
         $blog->fresh()->update(['title' => 'A new title']);
 
         expect($blog->fresh()->reading_time)->toBe(7);
+    });
+
+    it('returns the public storage URL of a stored banner', function () {
+        Storage::fake('public');
+        $blog = Blog::factory()->make(['banner_path' => 'blog/abc12.jpg']);
+
+        expect($blog->bannerUrl())->toBe(Storage::disk('public')->url('blog/abc12.jpg'));
+    });
+
+    it('falls back to a placeholder banner when the post has none', function () {
+        $blog = Blog::factory()->make(['banner_path' => null]);
+
+        expect($blog->bannerUrl())->toBe('https://picsum.photos/seed/picsum/450/250');
     });
 
     it('marks blog as archived', function () {
