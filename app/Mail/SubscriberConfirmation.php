@@ -14,6 +14,11 @@ final class SubscriberConfirmation extends Mailable
 {
     use Queueable, SerializesModels;
 
+    /**
+     * How many days the confirmation link stays valid.
+     */
+    public const int LINK_LIFETIME_DAYS = 7;
+
     public $subscriber;
 
     /**
@@ -34,7 +39,8 @@ final class SubscriberConfirmation extends Mailable
     public function build(): self
     {
         return $this->subject('Confirm your subscription to '.config('app.name'))->markdown('emails.subscriber.confirmation', [
-            'url' => URL::temporarySignedRoute('subscription.verify', now()->addDays(7), ['email' => $this->subscriber->email]),
+            'url' => URL::temporarySignedRoute('subscription.verify', now()->addDays(self::LINK_LIFETIME_DAYS), ['email' => $this->subscriber->email]),
+            'expiresInDays' => self::LINK_LIFETIME_DAYS,
         ]);
     }
 }

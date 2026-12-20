@@ -100,8 +100,10 @@ final class Blog extends Model
 
         self::saving(function (Blog $blog): void {
             if ($blog->isDirty('details')) {
-                $blog->reading_time = self::estimateReadingTime($blog->details);
-                $blog->excerpt = self::excerptFrom($blog->details);
+                $text = self::plainText($blog->details);
+
+                $blog->reading_time = max(1, (int) ceil(str_word_count($text) / 200));
+                $blog->excerpt = Str::limit($text, 200);
             }
         });
     }
@@ -118,25 +120,15 @@ final class Blog extends Model
     }
 
     /**
-     * Estimate how long the given post body takes to read, assuming 200 words per minute.
-     */
-    private static function estimateReadingTime(?string $details): int
-    {
-        $wordCount = str_word_count(strip_tags((string) $details));
-
-        return max(1, (int) ceil($wordCount / 200));
-    }
-
-    /**
-     * Build the plain-text excerpt of a post body: tags stripped, entities decoded, whitespace squished, limited to 200 characters.
+     * The post body as plain text, used for its reading time (200 words per minute) and excerpt.
      *
-     * A space is added after line breaks and closing block tags so words from adjacent paragraphs do not run together.
+     * Tags are stripped, entities decoded and whitespace squished (non-breaking spaces included). A space is added
+     * after line breaks and closing block tags so words from adjacent paragraphs do not run together.
      */
-    private static function excerptFrom(?string $details): string
+    private static function plainText(?string $details): string
     {
         $spacedHtml = (string) preg_replace('~<(?:br|/(?:p|div|h[1-6]|li|blockquote|pre|figure|figcaption|tr|td|th))\b[^>]*>~i', '$0 ', (string) $details);
-        $text = html_entity_decode(strip_tags($spacedHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        return Str::limit(Str::squish(str_replace("\u{00A0}", ' ', $text)), 200);
+        return Str::squish(html_entity_decode(strip_tags($spacedHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 }

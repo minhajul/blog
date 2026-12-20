@@ -37,13 +37,8 @@
             <flux:error name="email" />
         </flux:field>
 
-        <div role="status" aria-live="polite">
-            @if ($isSubscribed)
-                <p class="mt-3 flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                    <flux:icon.check-circle variant="mini" class="shrink-0" />
-                    {{ $successMessage }}
-                </p>
-            @endif
-        </div>
+        @if ($isSubscribed)
+            <x-alert type="success" class="mt-3">Check your inbox to confirm your subscription.</x-alert>
+        @endif
     </form>
 </section>

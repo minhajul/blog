@@ -52,6 +52,6 @@ return new class extends Migration
         $spacedHtml = (string) preg_replace('~<(?:br|/(?:p|div|h[1-6]|li|blockquote|pre|figure|figcaption|tr|td|th))\b[^>]*>~i', '$0 ', $details);
         $text = html_entity_decode(strip_tags($spacedHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        return Str::limit(Str::squish(str_replace("\u{00A0}", ' ', $text)), 200);
+        return Str::limit(Str::squish($text), 200);
     }
 };

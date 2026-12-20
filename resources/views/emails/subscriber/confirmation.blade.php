@@ -7,7 +7,7 @@ Thanks for subscribing to {{ config('app.name') }}! Please confirm your email ad
 Confirm subscription
 @endcomponent
 
-This link will expire in 7 days.
+This link will expire in {{ $expiresInDays }} days.
 
 If you didn’t sign up for this newsletter, you can safely ignore this email — you won’t be subscribed.
 

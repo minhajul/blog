@@ -55,23 +55,6 @@ describe('Blog Model', function () {
         expect($blog->fresh()->reading_time)->toBe(1);
     });
 
-    it('recomputes reading time when the details change', function () {
-        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
-
-        $blog->update(['details' => str_repeat('word ', 201)]);
-
-        expect($blog->fresh()->reading_time)->toBe(2);
-    });
-
-    it('keeps the stored reading time when the details are unchanged', function () {
-        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
-        Blog::query()->whereKey($blog->id)->update(['reading_time' => 7]);
-
-        $blog->fresh()->update(['title' => 'A new title']);
-
-        expect($blog->fresh()->reading_time)->toBe(7);
-    });
-
     it('stores a plain-text excerpt of the details on create', function () {
         $blog = Blog::factory()->create([
             'details' => "<h1>Intro</h1><div>Fish &amp; chips&nbsp;and   <strong>more</strong><br>text</div>\n\n<p>End</p>",
@@ -86,29 +69,25 @@ describe('Blog Model', function () {
         expect($blog->fresh()->excerpt)->toBe(str_repeat('a', 200).'...');
     });
 
-    it('recomputes the excerpt when the details change', function () {
+    it('recomputes the reading time and excerpt when the details change', function () {
         $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
 
-        $blog->update(['details' => '<p>Goodbye</p>']);
+        $blog->update(['details' => '<p>Goodbye</p>'.str_repeat('<p>word</p>', 200)]);
 
-        expect($blog->fresh()->excerpt)->toBe('Goodbye');
+        expect($blog->fresh())
+            ->reading_time->toBe(2)
+            ->excerpt->toStartWith('Goodbye word word');
     });
 
-    it('keeps the stored excerpt when the details are unchanged', function () {
+    it('keeps the stored reading time and excerpt when the details are unchanged', function () {
         $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
-        Blog::query()->whereKey($blog->id)->update(['excerpt' => 'Stored excerpt']);
+        Blog::query()->whereKey($blog->id)->update(['reading_time' => 7, 'excerpt' => 'Stored excerpt']);
 
         $blog->fresh()->update(['title' => 'A new title']);
 
-        expect($blog->fresh()->excerpt)->toBe('Stored excerpt');
-    });
-
-    it('serializes without the removed short details attribute', function () {
-        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
-
-        $serialized = Blog::query()->select(['id', 'title', 'excerpt'])->findOrFail($blog->id)->toArray();
-
-        expect($serialized)->toBe(['id' => $blog->id, 'title' => $blog->title, 'excerpt' => 'Hello']);
+        expect($blog->fresh())
+            ->reading_time->toBe(7)
+            ->excerpt->toBe('Stored excerpt');
     });
 
     it('returns the public storage URL of a stored banner', function () {

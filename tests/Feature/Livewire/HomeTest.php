@@ -42,10 +42,8 @@ describe('Home Blog Filtering', function () {
     test('paginates published blogs at 12 per page', function () {
         Blog::factory()->count(15)->create(['status' => 'published']);
 
-        $page = Blog::published()->orderByDesc('created_at')->paginate(12);
-
-        expect($page->total())->toBe(15)
-            ->and($page->count())->toBe(12);
+        Livewire::test(Home::class)
+            ->assertViewHas('blogs', fn ($page) => $page->total() === 15 && $page->count() === 12);
     });
 
     test('returns no published blogs when database is empty', function () {

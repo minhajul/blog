@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use App\Mail\SubscriberConfirmation;
 use App\Models\Subscriber;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -30,8 +28,6 @@ final class Subscribe extends Component
      * How long, in seconds, the per-IP attempt count is kept.
      */
     public const int ATTEMPT_DECAY_SECONDS = 3600;
-
-    public const string SUCCESS_MESSAGE = 'Check your inbox to confirm your subscription.';
 
     public string $email = '';
 
@@ -60,21 +56,19 @@ final class Subscribe extends Component
 
         $rateLimitKey = 'subscribe:'.request()->ip();
 
-        if (RateLimiter::tooManyAttempts($rateLimitKey, self::MAX_ATTEMPTS_PER_IP)) {
+        if (! RateLimiter::attempt($rateLimitKey, self::MAX_ATTEMPTS_PER_IP, fn (): bool => true, self::ATTEMPT_DECAY_SECONDS)) {
             $minutes = (int) ceil(RateLimiter::availableIn($rateLimitKey) / 60);
 
-            $this->addError('email', 'Too many attempts. Please try again in '.$minutes.' '.Str::plural('minute', $minutes).'.');
+            $this->addError('email', 'Too many attempts. Please try again in '.Str::plural('minute', $minutes, prependCount: true).'.');
 
             return;
         }
-
-        RateLimiter::hit($rateLimitKey, self::ATTEMPT_DECAY_SECONDS);
 
         $subscriber = Subscriber::firstOrCreate(['email' => $this->email]);
 
         if (! $subscriber->isVerified()) {
             try {
-                Mail::to($subscriber->email)->queue(new SubscriberConfirmation($subscriber));
+                $subscriber->sendConfirmation();
             } catch (Throwable $exception) {
                 report($exception);
 
@@ -89,9 +83,7 @@ final class Subscribe extends Component
 
     public function render(): View
     {
-        return view('livewire.subscribe', [
-            'successMessage' => self::SUCCESS_MESSAGE,
-        ]);
+        return view('livewire.subscribe');
     }
 
     /**

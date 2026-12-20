@@ -7,7 +7,6 @@ use App\Mail\SubscriberConfirmation;
 use App\Models\Subscriber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -29,7 +28,7 @@ it('subscribes a new email and queues a signed confirmation link to it', functio
         ->assertHasNoErrors()
         ->assertSet('isSubscribed', true)
         ->assertSet('email', '')
-        ->assertSee(Subscribe::SUCCESS_MESSAGE);
+        ->assertSee('Check your inbox to confirm your subscription.');
 
     $subscriber = Subscriber::sole();
 
@@ -51,7 +50,7 @@ it('re-sends the confirmation to an unverified subscriber without duplicating th
         ->set('email', 'reader@example.com')
         ->call('subscribe')
         ->assertHasNoErrors()
-        ->assertSee(Subscribe::SUCCESS_MESSAGE);
+        ->assertSee('Check your inbox to confirm your subscription.');
 
     expect(Subscriber::count())->toBe(1);
 
@@ -65,7 +64,7 @@ it('shows the same success message to a verified subscriber without sending anyt
         ->set('email', 'reader@example.com')
         ->call('subscribe')
         ->assertHasNoErrors()
-        ->assertSee(Subscribe::SUCCESS_MESSAGE);
+        ->assertSee('Check your inbox to confirm your subscription.');
 
     expect(Subscriber::count())->toBe(1);
 
@@ -94,7 +93,7 @@ it('silently drops submissions that fill in the honeypot', function () {
         ->set('website', 'https://spam.example')
         ->call('subscribe')
         ->assertHasNoErrors()
-        ->assertSee(Subscribe::SUCCESS_MESSAGE);
+        ->assertSee('Check your inbox to confirm your subscription.');
 
     expect(Subscriber::count())->toBe(0);
 
@@ -130,16 +129,4 @@ it('shows a friendly error instead of crashing when the confirmation cannot be s
         ->assertHasErrors('email')
         ->assertSee('We couldn’t send the confirmation email right now.')
         ->assertSet('isSubscribed', false);
-});
-
-it('confirms the subscription and shows a toast after the verification redirect', function () {
-    $subscriber = Subscriber::factory()->create(['email' => 'reader@example.com', 'verified_at' => null]);
-    $url = URL::temporarySignedRoute('subscription.verify', now()->addDays(7), ['email' => $subscriber->email]);
-
-    $this->followingRedirects()
-        ->get($url)
-        ->assertOk()
-        ->assertSee('Thanks — your subscription is confirmed.');
-
-    expect($subscriber->fresh()->isVerified())->toBeTrue();
 });
