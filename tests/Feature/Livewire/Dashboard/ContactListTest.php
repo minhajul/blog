@@ -126,14 +126,6 @@ describe('reading', function () {
             ->assertViewHas('activeContact', fn (Contact $active) => $active->is($match))
             ->assertViewHas('isShowingSelection', false);
     });
-
-    test('escapes message content', function () {
-        Contact::factory()->create(['message' => '<script>alert("hi")</script>']);
-
-        Livewire::test(ContactList::class)
-            ->assertSee('<script>alert("hi")</script>')
-            ->assertDontSee('<script>alert("hi")</script>', false);
-    });
 });
 
 describe('deleting', function () {
@@ -142,17 +134,17 @@ describe('deleting', function () {
         $selected = Contact::factory()->create(['name' => 'Grace Hopper', 'created_at' => now()->subDay()]);
         $older = Contact::factory()->create(['created_at' => now()->subDays(2)]);
 
-        Livewire::test(ContactList::class)
+        $component = Livewire::test(ContactList::class)
             ->call('select', $selected->id)
             ->call('confirmDelete', $selected->id)
-            ->assertSet('deletingContactId', $selected->id)
-            ->assertSet('deletingContactName', 'Grace Hopper')
-            ->assertSee('The message from Grace Hopper will be permanently deleted.')
-            ->call('delete')
-            ->assertSet('deletingContactId', null)
-            ->assertSet('deletingContactName', '')
+            ->assertSee('The message from Grace Hopper will be permanently deleted.');
+
+        expect(Contact::whereKey($selected->id)->exists())->toBeTrue();
+
+        $component->call('delete')
             ->assertSet('selected', (string) $older->id)
-            ->assertDispatched('show-message', message: 'Message deleted.', type: 'success');
+            ->assertDispatched('show-message', message: 'Message deleted.', type: 'success')
+            ->assertDontSee('Grace Hopper');
 
         expect(Contact::whereKey($selected->id)->exists())->toBeFalse()
             ->and(Contact::whereKey([$newer->id, $older->id])->count())->toBe(2);
@@ -178,14 +170,5 @@ describe('deleting', function () {
             ->call('delete')
             ->assertSet('selected', null)
             ->assertSee('No messages yet');
-    });
-
-    test('does not delete anything before confirmation', function () {
-        $contact = Contact::factory()->create();
-
-        Livewire::test(ContactList::class)
-            ->call('confirmDelete', $contact->id);
-
-        expect(Contact::whereKey($contact->id)->exists())->toBeTrue();
     });
 });

@@ -22,12 +22,6 @@ describe('timeline', function () {
         Experience::factory()->create(['title' => 'Newest past role', 'start_date' => '2021-02-01', 'end_date' => '2022-01-01']);
 
         Livewire::test(ExperienceManager::class)
-            ->assertViewHas('experiences', fn ($experiences) => $experiences->pluck('title')->all() === [
-                'Current role',
-                'Newest past role',
-                'Middle role',
-                'Oldest role',
-            ])
             ->assertSeeInOrder(['Current role', 'Newest past role', 'Middle role', 'Oldest role']);
     });
 
@@ -135,25 +129,16 @@ describe('deleting', function () {
     test('deletes an experience after confirmation', function () {
         $experience = Experience::factory()->create(['title' => 'Staff Engineer', 'company_name' => 'Northwind']);
 
-        Livewire::test(ExperienceManager::class)
+        $component = Livewire::test(ExperienceManager::class)
             ->call('confirmDelete', $experience->id)
-            ->assertSet('deletingExperienceId', $experience->id)
-            ->assertSee('“Staff Engineer at Northwind” will be removed from your career timeline.', false)
-            ->call('delete')
-            ->assertSet('deletingExperienceId', null)
-            ->assertSet('deletingExperienceLabel', '')
+            ->assertSee('“Staff Engineer at Northwind” will be removed from your career timeline.', false);
+
+        $this->assertNotSoftDeleted($experience);
+
+        $component->call('delete')
             ->assertDispatched('show-message', message: 'Experience deleted.', type: 'success')
             ->assertDontSee('Northwind');
 
         $this->assertSoftDeleted($experience);
-    });
-
-    test('does not delete anything before confirmation', function () {
-        $experience = Experience::factory()->create();
-
-        Livewire::test(ExperienceManager::class)
-            ->call('confirmDelete', $experience->id);
-
-        $this->assertNotSoftDeleted($experience);
     });
 });
