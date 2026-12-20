@@ -51,7 +51,7 @@ final class ExperienceManager extends Component
 
     public function confirmDelete(int $experienceId): void
     {
-        $experience = Experience::findOrFail($experienceId);
+        $experience = Experience::query()->select(['id', 'title', 'company_name'])->findOrFail($experienceId);
 
         $this->deletingExperienceId = $experience->id;
         $this->deletingExperienceLabel = "{$experience->title} at {$experience->company_name}";
@@ -74,7 +74,7 @@ final class ExperienceManager extends Component
     {
         return view('livewire.dashboard.experience-manager', [
             'experiences' => Experience::query()
-                ->orderByRaw('CASE WHEN end_date IS NULL THEN 0 ELSE 1 END')
+                ->orderByRaw('end_date IS NOT NULL')
                 ->orderByDesc('start_date')
                 ->get(),
         ]);

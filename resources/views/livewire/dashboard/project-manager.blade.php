@@ -15,7 +15,7 @@
         <ul class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @foreach($projects as $project)
                 @php
-                    $host = str((string) parse_url((string) $project->url, PHP_URL_HOST))->after('www.')->toString();
+                    $host = $project->host();
                 @endphp
 
                 <li wire:key="project-{{ $project->id }}" class="card-interactive flex flex-col p-5">
@@ -97,24 +97,7 @@
         </form>
     </flux:modal>
 
-    <flux:modal name="delete-project" class="md:w-md">
-        <div class="space-y-6">
-            <div>
-                <flux:heading size="lg">Delete this project?</flux:heading>
-                <flux:text class="mt-2">
-                    “{{ $deletingProjectTitle }}” will be removed from your site.
-                </flux:text>
-            </div>
-
-            <div class="flex gap-2">
-                <flux:spacer />
-
-                <flux:modal.close>
-                    <flux:button variant="ghost">Cancel</flux:button>
-                </flux:modal.close>
-
-                <flux:button variant="danger" icon="trash" wire:click="delete">Delete</flux:button>
-            </div>
-        </div>
-    </flux:modal>
+    <x-dashboard.confirm-modal name="delete-project" heading="Delete this project?" action="delete">
+        “{{ $deletingProjectTitle }}” will be removed from your site.
+    </x-dashboard.confirm-modal>
 </div>

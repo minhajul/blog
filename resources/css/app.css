@@ -116,6 +116,22 @@
     }
 }
 
+/*
+ * Flux buttons: pill-shaped everywhere, and primary buttons in ink like the public site's .btn-primary.
+ * The accent override sits in the base layer so a button's own `color` prop still wins, and it is scoped
+ * to buttons so links, focus rings and active navigation keep the indigo accent.
+ */
+@layer base {
+    [data-flux-button] {
+        --color-accent: var(--color-ink);
+        --color-accent-foreground: var(--color-canvas);
+    }
+}
+
+[data-flux-button]:not([data-flux-button-group] *) {
+    border-radius: 9999px;
+}
+
 [data-flux-field]:not(ui-radio, ui-checkbox) {
     @apply grid gap-2;
 }

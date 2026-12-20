@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Models\Blog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
+    $this->migration = require database_path('migrations/2026_12_20_160857_repair_legacy_editor_image_urls_in_blogs_table.php');
+
     Storage::fake('public', ['url' => 'https://example.dev/storage']);
     Storage::disk('public')->put('blog/diagram_1700000000.png', 'image');
     Storage::disk('public')->put('blog/my photo_1700000001.jpg', 'image');
@@ -27,7 +28,7 @@ function trixFigure(string $url, bool $escapeSlashes = false): string
 }
 
 it('rewrites every place Trix stores a legacy image url', function (string $legacyUrl, bool $escapeSlashes) {
-    $repaired = Blog::repairLegacyImageUrls('<div>Intro</div>'.trixFigure($legacyUrl, $escapeSlashes));
+    $repaired = $this->migration->repairLegacyImageUrls('<div>Intro</div>'.trixFigure($legacyUrl, $escapeSlashes));
 
     expect($repaired)->toBe('<div>Intro</div>'.trixFigure('https://example.dev/storage/blog/diagram_1700000000.png', $escapeSlashes));
 })->with([
@@ -40,12 +41,12 @@ it('rewrites every place Trix stores a legacy image url', function (string $lega
 ]);
 
 it('rewrites file names with spaces whether or not they are url-encoded', function (string $fileName) {
-    expect(Blog::repairLegacyImageUrls('<img src="http://blog.test/blog/'.$fileName.'">'))
+    expect($this->migration->repairLegacyImageUrls('<img src="http://blog.test/blog/'.$fileName.'">'))
         ->toBe('<img src="https://example.dev/storage/blog/'.$fileName.'">');
 })->with(['my photo_1700000001.jpg', 'my%20photo_1700000001.jpg']);
 
 it('leaves urls alone unless they point at an existing file under /blog/', function (string $html) {
-    expect(Blog::repairLegacyImageUrls($html))->toBe($html);
+    expect($this->migration->repairLegacyImageUrls($html))->toBe($html);
 })->with([
     'external post link' => ['<a href="https://example.com/blog/my-post">Read more</a>'],
     'missing file' => ['<img src="http://blog.test/blog/gone_1700000000.png">'],
@@ -60,10 +61,10 @@ it('is idempotent', function () {
     $html = trixFigure('http://blog.test/blog/diagram_1700000000.png', escapeSlashes: true)
         .'<a href="https://example.com/blog/my-post">Read more</a>';
 
-    $repairedOnce = Blog::repairLegacyImageUrls($html);
+    $repairedOnce = $this->migration->repairLegacyImageUrls($html);
 
     expect($repairedOnce)->not->toBe($html)
-        ->and(Blog::repairLegacyImageUrls($repairedOnce))->toBe($repairedOnce);
+        ->and($this->migration->repairLegacyImageUrls($repairedOnce))->toBe($repairedOnce);
 });
 
 it('repairs stored post bodies when the migration runs', function () {
@@ -75,7 +76,7 @@ it('repairs stored post bodies when the migration runs', function () {
     $legacyId = DB::table('blogs')->insertGetId([...$row, 'slug' => 'legacy', 'details' => $legacyDetails]);
     $untouchedId = DB::table('blogs')->insertGetId([...$row, 'slug' => 'untouched', 'details' => $untouchedDetails]);
 
-    (require database_path('migrations/2026_12_20_160857_repair_legacy_editor_image_urls_in_blogs_table.php'))->up();
+    $this->migration->up();
 
     $legacy = DB::table('blogs')->find($legacyId);
 

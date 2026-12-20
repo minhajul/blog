@@ -36,7 +36,15 @@ final class Subscriber extends Model
 
     public function status(): string
     {
-        return $this->isVerified() ? 'Verified' : 'Not Verified';
+        return $this->isVerified() ? 'Verified' : 'Unverified';
+    }
+
+    /**
+     * The Flux badge color used to display this subscriber's status.
+     */
+    public function badgeColor(): string
+    {
+        return $this->isVerified() ? 'green' : 'zinc';
     }
 
     public function markAsVerified()

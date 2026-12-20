@@ -125,24 +125,7 @@
         </form>
     </flux:modal>
 
-    <flux:modal name="delete-experience" class="md:w-md">
-        <div class="space-y-6">
-            <div>
-                <flux:heading size="lg">Delete this experience?</flux:heading>
-                <flux:text class="mt-2">
-                    “{{ $deletingExperienceLabel }}” will be removed from your career timeline.
-                </flux:text>
-            </div>
-
-            <div class="flex gap-2">
-                <flux:spacer />
-
-                <flux:modal.close>
-                    <flux:button variant="ghost">Cancel</flux:button>
-                </flux:modal.close>
-
-                <flux:button variant="danger" icon="trash" wire:click="delete">Delete</flux:button>
-            </div>
-        </div>
-    </flux:modal>
+    <x-dashboard.confirm-modal name="delete-experience" heading="Delete this experience?" action="delete">
+        “{{ $deletingExperienceLabel }}” will be removed from your career timeline.
+    </x-dashboard.confirm-modal>
 </div>

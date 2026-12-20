@@ -84,14 +84,14 @@ final class ContactList extends Component
 
         $selectedContactId = $this->selectedContactId();
         $selectedContact = $selectedContactId !== null
-            ? $this->matchingContacts()->whereKey($selectedContactId)->first()
+            ? $contacts->firstWhere('id', $selectedContactId) ?? $this->matchingContacts()->whereKey($selectedContactId)->first()
             : null;
 
         return view('livewire.dashboard.contact-list', [
             'contacts' => $contacts,
             'activeContact' => $selectedContact ?? $contacts->first(),
             'isShowingSelection' => $selectedContact !== null,
-            'totalContacts' => Contact::count(),
+            'totalContacts' => $this->keywords === '' ? $contacts->total() : Contact::count(),
         ]);
     }
 

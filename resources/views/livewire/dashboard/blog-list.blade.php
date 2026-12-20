@@ -13,27 +13,12 @@
     </x-dashboard.heading>
 
     <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex rounded-full border border-line bg-surface p-1 shadow-card sm:inline-flex sm:self-start">
-            @foreach($statuses as $item)
-                <button
-                    type="button"
-                    wire:click="filterByStatus('{{ $item->value }}')"
-                    @class([
-                        'inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition sm:flex-none sm:gap-2 sm:px-3.5',
-                        'bg-ink text-canvas' => $currentStatus === $item,
-                        'text-ink-muted hover:text-ink' => $currentStatus !== $item,
-                    ])
-                    @if($currentStatus === $item) aria-current="true" @endif
-                >
-                    {{ $item->label() }}
-                    <span @class([
-                        'rounded-full px-1.5 font-mono text-[11px] tabular-nums',
-                        'bg-canvas/15' => $currentStatus === $item,
-                        'bg-surface-raised text-ink-subtle' => $currentStatus !== $item,
-                    ])>{{ number_format($statusCounts[$item->value] ?? 0) }}</span>
-                </button>
-            @endforeach
-        </div>
+        <x-dashboard.filter-tabs
+            :options="collect($statuses)->mapWithKeys(fn ($status) => [$status->value => $status->label()])->all()"
+            :counts="$statusCounts"
+            :current="$currentStatus->value"
+            action="filterByStatus"
+        />
 
         <div class="sm:w-72">
             <flux:input type="search" icon="magnifying-glass" wire:model.live.debounce.300ms="keywords" placeholder="Search posts" />
@@ -97,9 +82,7 @@
                                 {{ number_format($blog->hit_count) }}
                             </div>
 
-                            <time datetime="{{ $blog->updated_at->toIso8601String() }}" title="{{ $blog->updated_at->format('M d, Y g:i A') }}" class="text-sm text-ink-muted max-md:hidden">
-                                {{ $blog->updated_at->diffForHumans() }}
-                            </time>
+                            <x-relative-time :at="$blog->updated_at" class="text-sm text-ink-muted max-md:hidden" />
 
                             <flux:dropdown position="bottom" align="end" class="justify-self-end">
                                 <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" aria-label="Actions for {{ $blog->title }}" />
@@ -130,24 +113,7 @@
         @endif
     </div>
 
-    <flux:modal name="archive-blog" class="md:w-md">
-        <div class="space-y-6">
-            <div>
-                <flux:heading size="lg">Archive this post?</flux:heading>
-                <flux:text class="mt-2">
-                    “{{ $archivingBlogTitle }}” will no longer be listed on the blog. You can still find it under Archived.
-                </flux:text>
-            </div>
-
-            <div class="flex gap-2">
-                <flux:spacer />
-
-                <flux:modal.close>
-                    <flux:button variant="ghost">Cancel</flux:button>
-                </flux:modal.close>
-
-                <flux:button variant="danger" icon="archive-box" wire:click="archive">Archive</flux:button>
-            </div>
-        </div>
-    </flux:modal>
+    <x-dashboard.confirm-modal name="archive-blog" heading="Archive this post?" action="archive" confirm-label="Archive" icon="archive-box">
+        “{{ $archivingBlogTitle }}” will no longer be listed on the blog. You can still find it under Archived.
+    </x-dashboard.confirm-modal>
 </div>

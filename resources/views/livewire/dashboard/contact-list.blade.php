@@ -23,14 +23,11 @@
                 </div>
 
                 @if($contacts->isEmpty())
-                    <div class="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
-                        <div class="grid size-10 place-items-center rounded-full bg-surface-raised text-ink-subtle">
-                            <flux:icon.magnifying-glass variant="mini" />
-                        </div>
-                        <p class="mt-3 text-sm font-medium text-ink">No messages match “{{ $keywords }}”</p>
-                        <p class="mt-1 text-sm text-ink-muted">Try a different name, email or phrase.</p>
-                        <flux:button size="sm" variant="ghost" class="mt-3" wire:click="$set('keywords', '')">Clear search</flux:button>
-                    </div>
+                    <x-empty-state :boxed="false" icon="magnifying-glass" :title="'No messages match “'.$keywords.'”'" description="Try a different name, email or phrase." class="flex-1 py-14">
+                        <x-slot:actions>
+                            <flux:button size="sm" variant="ghost" wire:click="$set('keywords', '')">Clear search</flux:button>
+                        </x-slot:actions>
+                    </x-empty-state>
                 @else
                     <ul class="min-h-0 flex-1 divide-y divide-line overflow-y-auto" wire:loading.class="opacity-60" wire:target="keywords, gotoPage, nextPage, previousPage">
                         @foreach($contacts as $contact)
@@ -52,9 +49,7 @@
                                     <span class="min-w-0 flex-1">
                                         <span class="flex items-baseline justify-between gap-3">
                                             <span class="truncate text-sm font-medium text-ink">{{ $contact->name }}</span>
-                                            <time datetime="{{ $contact->created_at->toIso8601String() }}" title="{{ $contact->created_at->format('M j, Y g:i A') }}" class="shrink-0 font-mono text-[11px] text-ink-subtle tabular-nums">
-                                                {{ $contact->created_at->shortRelativeDiffForHumans() }}
-                                            </time>
+                                            <x-relative-time :at="$contact->created_at" short class="shrink-0 font-mono text-[11px] text-ink-subtle tabular-nums" />
                                         </span>
                                         <span class="mt-0.5 block truncate text-sm text-ink-muted">{{ Str::squish($contact->message) }}</span>
                                     </span>
@@ -118,8 +113,7 @@
                                     <flux:button
                                         size="sm"
                                         icon="clipboard-document"
-                                        data-email="{{ $activeContact->email }}"
-                                        x-on:click="navigator.clipboard.writeText($el.dataset.email).then(() => $dispatch('show-message', { message: 'Email copied.', type: 'success' }), () => $dispatch('show-message', { message: 'Could not copy the email.', type: 'error' }))"
+                                        x-on:click="$copy({{ \Illuminate\Support\Js::from($activeContact->email) }})"
                                     >Copy email</flux:button>
 
                                     <flux:button
@@ -144,36 +138,13 @@
                         </div>
                     </article>
                 @else
-                    <div class="flex h-full flex-col items-center justify-center px-6 py-16 text-center">
-                        <div class="grid size-12 place-items-center rounded-full bg-surface-raised text-ink-subtle">
-                            <flux:icon.envelope />
-                        </div>
-                        <p class="mt-4 font-medium text-ink">No message selected</p>
-                        <p class="mt-1 text-sm text-ink-muted">Pick a message from the list to read it here.</p>
-                    </div>
+                    <x-empty-state :boxed="false" icon="envelope" title="No message selected" description="Pick a message from the list to read it here." class="h-full" />
                 @endif
             </section>
         </div>
     @endif
 
-    <flux:modal name="delete-contact" class="md:w-md">
-        <div class="space-y-6">
-            <div>
-                <flux:heading size="lg">Delete this message?</flux:heading>
-                <flux:text class="mt-2">
-                    The message from {{ $deletingContactName }} will be permanently deleted. This can’t be undone.
-                </flux:text>
-            </div>
-
-            <div class="flex gap-2">
-                <flux:spacer />
-
-                <flux:modal.close>
-                    <flux:button variant="ghost">Cancel</flux:button>
-                </flux:modal.close>
-
-                <flux:button variant="danger" icon="trash" wire:click="delete">Delete</flux:button>
-            </div>
-        </div>
-    </flux:modal>
+    <x-dashboard.confirm-modal name="delete-contact" heading="Delete this message?" action="delete">
+        The message from {{ $deletingContactName }} will be permanently deleted. This can’t be undone.
+    </x-dashboard.confirm-modal>
 </div>

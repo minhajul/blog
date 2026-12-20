@@ -33,48 +33,6 @@ final class Blog extends Model
         'short_details',
     ];
 
-    /**
-     * Point editor images saved by the old upload endpoint at the public disk.
-     *
-     * That endpoint stored images on the public disk under "blog/" but linked them as "<host>/blog/<file>",
-     * a path nothing serves. A URL whose path is exactly "/blog/<file>" (absolute on any host, or relative)
-     * is rewritten to the public disk URL only when that file exists on the disk, so other "/blog/" links
-     * are left alone. JSON-escaped slashes (as in Trix's data-trix-attachment) are kept escaped, and any
-     * query string or fragment is preserved. Running it on already repaired HTML changes nothing.
-     */
-    public static function repairLegacyImageUrls(string $details): string
-    {
-        $pattern = <<<'REGEX'
-            ~
-            (?: https?:(?:\\?/){2}[^\s"'<>/\\?#&]+   # an absolute URL's scheme and host, slashes maybe JSON-escaped
-              | (?<=["'=(;])                         # or a relative URL starting an attribute or JSON value
-            )
-            \\?/blog\\?/
-            (?<file>[^"'<>?#&\\/\r\n\t]++)           # the file name, possibly URL-encoded or with spaces
-            (?!\\?/)                                 # and nothing deeper, so "/blog/<dir>/..." is not a match
-            ~x
-            REGEX;
-
-        $disk = Storage::disk('public');
-
-        return (string) preg_replace_callback($pattern, function (array $matches) use ($disk): string {
-            $file = $matches['file'];
-            $decodedFile = rawurldecode($file);
-
-            if (preg_match('~[/\\\\]~', $decodedFile) === 1) {
-                return $matches[0];
-            }
-
-            if (! $disk->fileExists('blog/'.$decodedFile) && ! $disk->fileExists('blog/'.$file)) {
-                return $matches[0];
-            }
-
-            $url = $disk->url('blog/'.$file);
-
-            return str_contains($matches[0], '\/') ? str_replace('/', '\/', $url) : $url;
-        }, $details);
-    }
-
     // Scopes
     public function scopePublished(Builder $builder): Builder
     {

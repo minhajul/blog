@@ -73,6 +73,16 @@ final class Subscribers extends Component
     {
         $filter = array_key_exists($this->filter, self::FILTERS) ? $this->filter : 'all';
 
+        $totals = Subscriber::toBase()
+            ->selectRaw('COUNT(*) as total, COUNT(verified_at) as verified')
+            ->first();
+
+        $filterCounts = [
+            'all' => (int) $totals->total,
+            'verified' => (int) $totals->verified,
+            'unverified' => (int) $totals->total - (int) $totals->verified,
+        ];
+
         $subscribers = Subscriber::query()
             ->select(['id', 'email', 'verified_at', 'created_at'])
             ->when($filter === 'verified', fn ($query) => $query->verified())
@@ -80,21 +90,13 @@ final class Subscribers extends Component
             ->when($this->keywords !== '', fn ($query) => $query->whereLikes('email', $this->keywords))
             ->latest()
             ->latest('id')
-            ->paginate(30);
-
-        $totals = Subscriber::toBase()
-            ->selectRaw('COUNT(*) as total, COUNT(verified_at) as verified')
-            ->first();
+            ->paginate(30, total: $this->keywords === '' ? $filterCounts[$filter] : null);
 
         return view('livewire.dashboard.subscribers', [
             'subscribers' => $subscribers,
             'filters' => self::FILTERS,
             'currentFilter' => $filter,
-            'filterCounts' => [
-                'all' => (int) $totals->total,
-                'verified' => (int) $totals->verified,
-                'unverified' => (int) $totals->total - (int) $totals->verified,
-            ],
+            'filterCounts' => $filterCounts,
         ]);
     }
 }
