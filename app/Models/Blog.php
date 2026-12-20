@@ -74,17 +74,17 @@ final class Blog extends Model
         return $this->status === BlogStatus::ARCHIVED;
     }
 
-    public function markAsArchived()
+    public function markAsArchived(): void
     {
         $this->update(['status' => BlogStatus::ARCHIVED]);
     }
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        self::creating(function ($table) {
-            $slug = Str::slug($table->title);
+        self::creating(function (Blog $blog): void {
+            $slug = Str::slug($blog->title);
 
             if (Blog::whereSlug($slug)->exists()) {
                 $original = $slug;
@@ -95,7 +95,7 @@ final class Blog extends Model
                 }
             }
 
-            $table->slug = $slug;
+            $blog->slug = $slug;
         });
 
         self::saving(function (Blog $blog): void {
