@@ -23,8 +23,8 @@
                         {{ $project->title }}
                     </h2>
 
-                    @if($host = parse_url((string) $project->url, PHP_URL_HOST))
-                        <p class="mt-1 font-mono text-xs text-ink-subtle">{{ str($host)->after('www.') }}</p>
+                    @if($host = $project->host())
+                        <p class="mt-1 font-mono text-xs text-ink-subtle">{{ $host }}</p>
                     @endif
 
                     <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-muted">

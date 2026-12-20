@@ -7,62 +7,76 @@ namespace App\Livewire\Dashboard;
 use App\Livewire\Forms\ExperienceForm;
 use App\Models\Experience;
 use Flux\Flux;
+use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 #[Layout('components.layouts.dashboard')]
 #[Title('Experiences')]
 final class ExperienceManager extends Component
 {
-    use WithPagination;
-
     public ExperienceForm $form;
 
-    public $experiences = [];
+    public ?int $deletingExperienceId = null;
 
-    public function mount()
-    {
-        $this->loadExperiences();
-    }
+    public string $deletingExperienceLabel = '';
 
-    public function loadExperiences()
-    {
-        $this->experiences = Experience::query()->get();
-    }
-
-    public function create()
+    public function create(): void
     {
         $this->form->reset();
+        $this->resetValidation();
 
         Flux::modal('experience-modal')->show();
     }
 
-    public function edit(Experience $experience)
+    public function edit(Experience $experience): void
     {
+        $this->resetValidation();
         $this->form->setExperience($experience);
 
         Flux::modal('experience-modal')->show();
     }
 
-    public function save()
+    public function save(): void
     {
+        $isUpdating = $this->form->experience !== null;
+
         $this->form->save();
 
-        $this->dispatch(
-            'show-message',
-            message: $this->form->experience ? 'Experience updated.' : 'Experience created.',
-            type: 'success'
-        );
+        Flux::modal('experience-modal')->close();
 
-        Flux::modals()->close();
-
-        $this->loadExperiences();
+        $this->dispatch('show-message', message: $isUpdating ? 'Experience updated.' : 'Experience created.', type: 'success');
     }
 
-    public function render()
+    public function confirmDelete(int $experienceId): void
     {
-        return view('livewire.dashboard.experience-manager');
+        $experience = Experience::query()->select(['id', 'title', 'company_name'])->findOrFail($experienceId);
+
+        $this->deletingExperienceId = $experience->id;
+        $this->deletingExperienceLabel = "{$experience->title} at {$experience->company_name}";
+
+        Flux::modal('delete-experience')->show();
+    }
+
+    public function delete(): void
+    {
+        Experience::findOrFail($this->deletingExperienceId)->delete();
+
+        $this->reset('deletingExperienceId', 'deletingExperienceLabel');
+
+        Flux::modal('delete-experience')->close();
+
+        $this->dispatch('show-message', message: 'Experience deleted.', type: 'success');
+    }
+
+    public function render(): View
+    {
+        return view('livewire.dashboard.experience-manager', [
+            'experiences' => Experience::query()
+                ->orderByRaw('end_date IS NOT NULL')
+                ->orderByDesc('start_date')
+                ->get(),
+        ]);
     }
 }

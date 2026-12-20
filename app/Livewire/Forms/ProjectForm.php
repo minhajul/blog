@@ -12,39 +12,44 @@ final class ProjectForm extends Form
 {
     public ?Project $project = null;
 
-    #[Validate('required|string')]
-    public $title;
+    #[Validate('required|string|max:255')]
+    public string $title = '';
 
-    #[Validate('required|url')]
-    public $url;
+    #[Validate('required|url|max:255')]
+    public string $url = '';
+
+    /**
+     * Comma-separated list, stored as an array on the project.
+     */
+    #[Validate('required|string')]
+    public string $technologies = '';
 
     #[Validate('required|string')]
-    public $technologies;
-
-    #[Validate('required|string')]
-    public $description;
+    public string $description = '';
 
     public function setProject(Project $project): void
     {
         $this->project = $project;
 
         $this->title = $project->title;
-        $this->url = $project->url;
+        $this->url = (string) $project->url;
         $this->description = $project->description;
-
         $this->technologies = implode(', ', $project->technologies ?? []);
     }
 
-    public function save()
+    public function save(): void
     {
-        $validatedData = $this->validate();
+        $validated = $this->validate();
 
-        $validatedData['technologies'] = array_map('trim', explode(',', $this->technologies));
+        $validated['technologies'] = array_values(array_filter(
+            array_map(trim(...), explode(',', $this->technologies)),
+            fn (string $technology): bool => $technology !== '',
+        ));
 
         if ($this->project) {
-            $this->project->update($validatedData);
+            $this->project->update($validated);
         } else {
-            Project::create($validatedData);
+            Project::create($validated);
         }
 
         $this->reset('title', 'url', 'technologies', 'description');

@@ -8,11 +8,12 @@ use Database\Factories\ExperienceFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 final class Experience extends Model
 {
     /** @use HasFactory<ExperienceFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'title',
@@ -38,6 +39,21 @@ final class Experience extends Model
     public function isCurrent(): bool
     {
         return is_null($this->end_date);
+    }
+
+    /**
+     * How long the role lasted, e.g. "2 yrs 3 mos", counted up to today while it is current.
+     */
+    public function tenure(): string
+    {
+        $months = max(1, (int) $this->start_date->diffInMonths($this->end_date ?? now()));
+        $years = intdiv($months, 12);
+        $remainingMonths = $months % 12;
+
+        return collect([
+            $years > 0 ? $years.' '.($years === 1 ? 'yr' : 'yrs') : null,
+            $remainingMonths > 0 ? $remainingMonths.' '.($remainingMonths === 1 ? 'mo' : 'mos') : null,
+        ])->filter()->implode(' ');
     }
 
     public function calculateWorkDuration()

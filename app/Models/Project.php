@@ -32,6 +32,14 @@ final class Project extends Model
         'short_description',
     ];
 
+    /**
+     * The project link's host without a leading "www.", or an empty string when there is no link.
+     */
+    public function host(): string
+    {
+        return Str::chopStart((string) parse_url((string) $this->url, PHP_URL_HOST), 'www.');
+    }
+
     protected static function boot()
     {
         parent::boot();

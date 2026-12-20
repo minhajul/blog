@@ -32,7 +32,7 @@ describe('Subscriber Model', function () {
         ]);
 
         expect($verified->status())->toBe('Verified')
-            ->and($unverified->status())->toBe('Not Verified');
+            ->and($unverified->status())->toBe('Unverified');
     });
 
     it('marks subscriber as verified', function () {
