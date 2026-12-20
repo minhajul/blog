@@ -28,6 +28,7 @@ final class Home extends Component
         $keywords = $this->keywords;
 
         return Blog::query()
+            ->select(['id', 'title', 'slug', 'banner_path', 'excerpt', 'reading_time', 'created_at'])
             ->when($keywords, fn ($query) => $query->whereLikes(['title', 'details'], $keywords))
             ->published()
             ->orderByDesc('created_at')

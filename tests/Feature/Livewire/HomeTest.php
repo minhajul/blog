@@ -79,6 +79,38 @@ describe('Home Blog Filtering', function () {
             ->assertSeeInOrder(['Second Inserted', 'First Inserted']);
     });
 
+    test('loads posts without their details but still renders the excerpt and reading time', function () {
+        Blog::factory()->create([
+            'title' => 'Card Post',
+            'status' => 'published',
+            'details' => '<p>'.str_repeat('word ', 401).'</p><p>Card excerpt text</p>',
+        ]);
+
+        $component = Livewire::test(Home::class)
+            ->assertSee('Card Post')
+            ->assertSee('word word word')
+            ->assertSee('3 min read');
+
+        $loadedPost = $component->viewData('blogs')->first();
+
+        expect($loadedPost->getAttributes())->not->toHaveKey('details')
+            ->and($loadedPost->excerpt)->toStartWith('word word');
+    });
+
+    test('search matches text that only appears in the details', function () {
+        Blog::factory()->create([
+            'title' => 'Plain Title',
+            'status' => 'published',
+            'details' => '<p>Intro</p>'.str_repeat('<p>filler paragraph</p>', 30).'<p>zanzibar</p>',
+        ]);
+        Blog::factory()->create(['title' => 'Unrelated Title', 'status' => 'published', 'details' => '<p>Nothing</p>']);
+
+        Livewire::test(Home::class)
+            ->set('keywords', 'zanzibar')
+            ->assertSee('Plain Title')
+            ->assertDontSee('Unrelated Title');
+    });
+
     test('keywords filter matches against title and details', function () {
         Blog::factory()->create(['title' => 'Laravel tutorial', 'status' => 'published']);
         Blog::factory()->create([

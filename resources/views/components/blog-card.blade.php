@@ -47,7 +47,7 @@
             'line-clamp-3' => ! $featured,
             'line-clamp-4' => $featured,
         ])>
-            {{ $blog->short_details }}
+            {{ $blog->excerpt }}
         </p>
 
         <span class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-ink">

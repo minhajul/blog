@@ -6,7 +6,6 @@ namespace App\Models;
 
 use App\Enums\BlogStatus;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -14,7 +13,7 @@ use Illuminate\Support\Str;
 
 /**
  * @property int $reading_time
- * @property-read string $short_details
+ * @property string $excerpt
  */
 final class Blog extends Model
 {
@@ -27,10 +26,6 @@ final class Blog extends Model
         'details',
         'banner_path',
         'hit_count',
-    ];
-
-    protected $appends = [
-        'short_details',
     ];
 
     // Scopes
@@ -106,6 +101,7 @@ final class Blog extends Model
         self::saving(function (Blog $blog): void {
             if ($blog->isDirty('details')) {
                 $blog->reading_time = self::estimateReadingTime($blog->details);
+                $blog->excerpt = self::excerptFrom($blog->details);
             }
         });
     }
@@ -121,14 +117,6 @@ final class Blog extends Model
         ];
     }
 
-    // Accessor
-    protected function shortDetails(): Attribute
-    {
-        return Attribute::make(
-            get: fn (mixed $value, array $attributes) => Str::limit(strip_tags($attributes['details']), 200)
-        );
-    }
-
     /**
      * Estimate how long the given post body takes to read, assuming 200 words per minute.
      */
@@ -137,5 +125,18 @@ final class Blog extends Model
         $wordCount = str_word_count(strip_tags((string) $details));
 
         return max(1, (int) ceil($wordCount / 200));
+    }
+
+    /**
+     * Build the plain-text excerpt of a post body: tags stripped, entities decoded, whitespace squished, limited to 200 characters.
+     *
+     * A space is added after line breaks and closing block tags so words from adjacent paragraphs do not run together.
+     */
+    private static function excerptFrom(?string $details): string
+    {
+        $spacedHtml = (string) preg_replace('~<(?:br|/(?:p|div|h[1-6]|li|blockquote|pre|figure|figcaption|tr|td|th))\b[^>]*>~i', '$0 ', (string) $details);
+        $text = html_entity_decode(strip_tags($spacedHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return Str::limit(Str::squish(str_replace("\u{00A0}", ' ', $text)), 200);
     }
 }
