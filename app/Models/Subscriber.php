@@ -23,6 +23,11 @@ final class Subscriber extends Model
         return $builder->where('verified_at', '!=', null);
     }
 
+    public function scopeUnverified(Builder $builder): Builder
+    {
+        return $builder->whereNull('verified_at');
+    }
+
     // Methods
     public function isVerified(): bool
     {
