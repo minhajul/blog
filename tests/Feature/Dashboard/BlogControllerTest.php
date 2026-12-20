@@ -82,3 +82,13 @@ it('highlights the blogs sidebar item when served from a host other than APP_URL
     $response->assertOk();
     expect($response->getContent())->toMatch('/<a href="[^"]*\/dashboard\/blogs"[^>]*\sdata-current="data-current"/');
 });
+
+it('includes the editor attachment upload script on blog editor pages', function (string $url) {
+    $response = $this->get($url);
+
+    $response->assertOk()
+        ->assertSee('let HOST = "'.route('dashboard.blogs.upload.file').'"', false);
+})->with([
+    'create page' => fn () => route('dashboard.blogs.create'),
+    'edit page' => fn () => route('dashboard.blogs.edit', Blog::factory()->create()),
+]);
