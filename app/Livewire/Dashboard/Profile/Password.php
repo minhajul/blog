@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Livewire\Dashboard\Profile;
 
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 
@@ -29,17 +28,17 @@ final class Password extends Component
         $this->password_confirmation = '';
     }
 
-    public function update(): RedirectResponse
+    public function update(): void
     {
         $this->validate();
 
         $user = User::find(auth()->id());
 
         if (! Hash::check($this->current_password, $user->password)) {
-            $this->reset();
-            session()->flash('error', 'Your current password is wrong!');
+            $this->reset('current_password');
+            $this->addError('current_password', 'The current password is incorrect.');
 
-            return redirect()->back();
+            return;
         }
 
         $user->update([
@@ -48,9 +47,7 @@ final class Password extends Component
 
         $this->reset();
 
-        session()->flash('success', 'You have changed your password!');
-
-        return redirect()->back();
+        $this->dispatch('show-message', message: 'Password updated.', type: 'success');
     }
 
     public function render()
