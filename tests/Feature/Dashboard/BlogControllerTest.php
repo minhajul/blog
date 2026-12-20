@@ -141,14 +141,14 @@ it('rejects a banner that is not an image', function () {
     expect(Blog::count())->toBe(0);
 });
 
-it('offers status-appropriate actions on the edit page', function (string $status, string $primary, string $secondary) {
+it('offers status-appropriate actions on the edit page', function (string $status, string $secondary, string $primary) {
     $blog = Blog::factory()->create(['status' => $status]);
 
     $response = $this->get(route('dashboard.blogs.edit', $blog));
 
-    $response->assertOk()->assertSeeInOrder([$primary, $secondary]);
+    $response->assertOk()->assertSeeInOrder([$secondary, $primary]);
 })->with([
-    'published post' => [BlogStatus::PUBLISHED->value, 'Update post', 'Move to drafts'],
-    'drafted post' => [BlogStatus::DRAFTED->value, 'Publish', 'Save draft'],
-    'archived post' => [BlogStatus::ARCHIVED->value, 'Publish', 'Save draft'],
+    'published post' => [BlogStatus::PUBLISHED->value, 'Unpublish', 'Update'],
+    'drafted post' => [BlogStatus::DRAFTED->value, 'Save draft', 'Publish'],
+    'archived post' => [BlogStatus::ARCHIVED->value, 'Save draft', 'Publish'],
 ]);
