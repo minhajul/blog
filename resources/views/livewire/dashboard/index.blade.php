@@ -66,7 +66,7 @@
                         <h3 class="text-lg leading-snug font-semibold text-balance">
                             <a href="{{ route('dashboard.blogs.edit', $leader) }}" class="after:absolute after:inset-0">{{ $leader->title }}</a>
                         </h3>
-                        <p class="mt-1.5 font-mono text-xs text-white/70"><time datetime="{{ $leader->created_at->toDateString() }}">{{ $leader->created_at->format('M d, Y') }}</time> · {{ $leader->readingTimeInMinutes() }} min read</p>
+                        <p class="mt-1.5 font-mono text-xs text-white/70"><time datetime="{{ $leader->created_at->toDateString() }}">{{ $leader->created_at->format('M d, Y') }}</time> · {{ $leader->reading_time }} min read</p>
 
                         <div class="mt-5 flex items-end justify-between gap-4 border-t border-white/15 pt-4">
                             <div>
@@ -90,7 +90,7 @@
 
                             <div class="min-w-0 grow">
                                 <a href="{{ route('dashboard.blogs.edit', $post) }}" class="block truncate text-sm font-medium text-ink transition hover:text-primary">{{ $post->title }}</a>
-                                <p class="mt-0.5 truncate font-mono text-xs text-ink-subtle"><time datetime="{{ $post->created_at->toDateString() }}">{{ $post->created_at->format('M d, Y') }}</time> · {{ $post->readingTimeInMinutes() }} min read</p>
+                                <p class="mt-0.5 truncate font-mono text-xs text-ink-subtle"><time datetime="{{ $post->created_at->toDateString() }}">{{ $post->created_at->format('M d, Y') }}</time> · {{ $post->reading_time }} min read</p>
                                 <div class="mt-2 h-1 overflow-hidden rounded-full bg-surface-raised">
                                     <div class="h-full rounded-full bg-primary/70" style="width: {{ round($post->hit_count / $maxReads * 100) }}%"></div>
                                 </div>

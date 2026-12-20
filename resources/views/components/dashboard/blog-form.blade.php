@@ -5,7 +5,7 @@
 @php
     $isPublished = $blog?->isPublished() ?? false;
     $currentCover = $blog?->banner_path ? $blog->bannerUrl() : null;
-    $readingTime = $blog?->readingTimeInMinutes();
+    $readingTime = $blog?->reading_time;
 @endphp
 
 <form
@@ -164,7 +164,7 @@
             })
 
             function uploadFileAttachment(attachment) {
-                uploadFile(attachment.file, setProgress, setAttributes)
+                uploadFile(attachment.file, setProgress, setAttributes, rejectAttachment)
 
                 function setProgress(progress) {
                     attachment.setUploadProgress(progress)
@@ -173,24 +173,39 @@
                 function setAttributes(attributes) {
                     attachment.setAttributes(attributes)
                 }
+
+                function rejectAttachment(message) {
+                    attachment.remove()
+                    Livewire.dispatch('show-message', { message, type: 'error' })
+                }
             }
 
-            function uploadFile(file, progressCallback, successCallback) {
+            function uploadFile(file, progressCallback, successCallback, errorCallback) {
                 let formData = createFormData(file);
                 let xhr = new XMLHttpRequest();
 
                 xhr.open("POST", HOST, true);
+                xhr.responseType = "json";
                 xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]').content);
+                xhr.setRequestHeader('Accept', 'application/json');
 
                 xhr.upload.addEventListener("progress", function (event) {
                     progressCallback(event.loaded / event.total * 100)
                 })
 
                 xhr.addEventListener("load", function () {
-                    successCallback({
-                        url: xhr.responseText,
-                        href: xhr.responseText + "?content-disposition=attachment"
-                    })
+                    let url = xhr.response?.url;
+
+                    if (! url) {
+                        errorCallback(xhr.response?.errors?.file?.[0] || xhr.response?.message || "The image could not be uploaded.")
+                        return
+                    }
+
+                    successCallback({ url, href: url + "?content-disposition=attachment" })
+                })
+
+                xhr.addEventListener("error", function () {
+                    errorCallback("The image could not be uploaded. Check your connection and try again.")
                 })
 
                 xhr.send(formData)

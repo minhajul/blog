@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Enums\BlogStatus;
+use App\Models\Blog;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -10,3 +13,49 @@ it('home page is visible', function () {
     $this->get(route('home'))
         ->assertOk();
 });
+
+it('guest can read a published blog and its read count goes up', function () {
+    $blog = Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 3]);
+
+    $this->get(route('blog.show', $blog))
+        ->assertOk()
+        ->assertSee($blog->title);
+
+    expect($blog->fresh()->hit_count)->toBe(4);
+});
+
+it('reading a published blog does not change its updated_at', function () {
+    $blog = Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value]);
+    $blog->forceFill(['updated_at' => now()->subWeek()])->saveQuietly();
+    $originalUpdatedAt = $blog->fresh()->updated_at;
+
+    $this->get(route('blog.show', $blog))
+        ->assertOk();
+
+    expect($blog->fresh()->updated_at->equalTo($originalUpdatedAt))->toBeTrue();
+});
+
+it('guest cannot read an unpublished blog', function (BlogStatus $status) {
+    $blog = Blog::factory()->create(['status' => $status->value, 'hit_count' => 0]);
+
+    $this->get(route('blog.show', $blog))
+        ->assertNotFound();
+
+    expect($blog->fresh()->hit_count)->toBe(0);
+})->with('unpublished statuses');
+
+it('authenticated user can preview an unpublished blog without counting a read', function (BlogStatus $status) {
+    $blog = Blog::factory()->create(['status' => $status->value, 'hit_count' => 0]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('blog.show', $blog))
+        ->assertOk()
+        ->assertSee($blog->title);
+
+    expect($blog->fresh()->hit_count)->toBe(0);
+})->with('unpublished statuses');
+
+dataset('unpublished statuses', [
+    'drafted' => BlogStatus::DRAFTED,
+    'archived' => BlogStatus::ARCHIVED,
+]);

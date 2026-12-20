@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\BlogStatus;
 use App\Models\Blog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -41,17 +42,47 @@ describe('Blog Model', function () {
     });
 
     it('estimates reading time from the words in the details', function () {
-        $blog = Blog::factory()->make([
+        $blog = Blog::factory()->create([
             'details' => '<p>'.str_repeat('word ', 401).'</p>',
         ]);
 
-        expect($blog->readingTimeInMinutes())->toBe(3);
+        expect($blog->fresh()->reading_time)->toBe(3);
     });
 
     it('reports at least one minute of reading time for short posts', function () {
-        $blog = Blog::factory()->make(['details' => '<p>Hello</p>']);
+        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
 
-        expect($blog->readingTimeInMinutes())->toBe(1);
+        expect($blog->fresh()->reading_time)->toBe(1);
+    });
+
+    it('recomputes reading time when the details change', function () {
+        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
+
+        $blog->update(['details' => str_repeat('word ', 201)]);
+
+        expect($blog->fresh()->reading_time)->toBe(2);
+    });
+
+    it('keeps the stored reading time when the details are unchanged', function () {
+        $blog = Blog::factory()->create(['details' => '<p>Hello</p>']);
+        Blog::query()->whereKey($blog->id)->update(['reading_time' => 7]);
+
+        $blog->fresh()->update(['title' => 'A new title']);
+
+        expect($blog->fresh()->reading_time)->toBe(7);
+    });
+
+    it('returns the public storage URL of a stored banner', function () {
+        Storage::fake('public');
+        $blog = Blog::factory()->make(['banner_path' => 'blog/abc12.jpg']);
+
+        expect($blog->bannerUrl())->toBe(Storage::disk('public')->url('blog/abc12.jpg'));
+    });
+
+    it('falls back to a placeholder banner when the post has none', function () {
+        $blog = Blog::factory()->make(['banner_path' => null]);
+
+        expect($blog->bannerUrl())->toBe('https://picsum.photos/seed/picsum/450/250');
     });
 
     it('marks blog as archived', function () {

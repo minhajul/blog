@@ -85,6 +85,16 @@ it('lists only published posts as top posts, most read first', function () {
     $component->assertViewHas('topPosts', fn ($posts) => $posts->pluck('hit_count')->all() === [50, 20, 5]);
 });
 
+it('loads top posts without their details but still shows reading time', function () {
+    $user = User::factory()->create();
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'details' => str_repeat('word ', 401)]);
+
+    $component = Livewire::actingAs($user)->test(Dashboard::class);
+
+    $component->assertViewHas('topPosts', fn ($posts) => ! array_key_exists('details', $posts->first()->getAttributes()))
+        ->assertSee('3 min read');
+});
+
 it('shows each top post\'s share of all reads', function () {
     $user = User::factory()->create();
     Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 30, 'title' => 'Leading post']);

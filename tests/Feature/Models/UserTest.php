@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -15,7 +16,7 @@ describe('User Model', function () {
         ]);
 
         expect($user->avatarUrl())
-            ->toBe(asset('avatars/user.png'));
+            ->toBe(Storage::disk('public')->url('avatars/user.png'));
     });
 
     it('casts email_verified_at to datetime', function () {

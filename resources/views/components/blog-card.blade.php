@@ -28,7 +28,7 @@
             @endif
             <time datetime="{{ $blog->created_at->toDateString() }}">{{ $blog->created_at->format('M d, Y') }}</time>
             <span aria-hidden="true">·</span>
-            <span>{{ $blog->readingTimeInMinutes() }} min read</span>
+            <span>{{ $blog->reading_time }} min read</span>
         </div>
 
         <h2 @class([

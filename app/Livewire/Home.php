@@ -28,7 +28,7 @@ final class Home extends Component
         $keywords = $this->keywords;
 
         return Blog::query()
-            ->when($keywords, fn ($query) => $query->whereLikes(['title', 'status', 'details'], $keywords))
+            ->when($keywords, fn ($query) => $query->whereLikes(['title', 'details'], $keywords))
             ->published()
             ->orderByDesc('updated_at')
             ->paginate(12);

@@ -35,14 +35,15 @@
 
         <div class="grid gap-5 sm:grid-cols-2">
             <flux:input label="Name" wire:model="name" />
-            <flux:input label="Email" wire:model="email" readonly icon:trailing="lock-closed" />
+            <flux:input label="Email" :value="$user->email" readonly icon:trailing="lock-closed" />
         </div>
 
         <x-trix-editor label="Bio" description="Shown on the About page." wire:model="bio" />
     </div>
 
     <div class="flex items-center justify-end gap-3 rounded-b-2xl border-t border-line bg-surface-raised/40 px-5 py-3 sm:px-6">
-        <span wire:dirty class="text-xs text-ink-subtle">Unsaved changes</span>
+        {{-- wire:dirty can't see a pending photo upload, so show the hint outright while one is selected. --}}
+        <span wire:key="unsaved-{{ $avatar ? 'avatar' : 'fields' }}" @unless($avatar) wire:dirty @endunless class="text-xs text-ink-subtle">Unsaved changes</span>
         <flux:button type="submit" variant="primary" size="sm">Save profile</flux:button>
     </div>
 </form>

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Livewire\Dashboard\Profile;
 
+use Closure;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -19,9 +20,6 @@ final class Index extends Component
     #[Validate('required|string|max:255')]
     public string $name = '';
 
-    public string $email = '';
-
-    #[Validate('nullable|string|max:1000')]
     public ?string $bio = null;
 
     #[Validate('nullable|image|max:2048')]
@@ -32,11 +30,10 @@ final class Index extends Component
         $user = auth()->user();
 
         $this->name = $user->name;
-        $this->email = $user->email;
         $this->bio = $user->bio;
     }
 
-    public function save()
+    public function save(): void
     {
         $user = auth()->user();
 
@@ -58,15 +55,39 @@ final class Index extends Component
         $this->dispatch('show-message', message: 'Profile updated.', type: 'success');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.dashboard.profile.index');
     }
 
+    /**
+     * The bio is Trix HTML, so the visible text is capped separately from the raw markup.
+     *
+     * @return array<string, array<int, string|Closure>>
+     */
     protected function rules(): array
     {
         return [
-            'email' => ['required', 'email', Rule::unique('users')->ignore(auth()->id())],
+            'bio' => [
+                'nullable',
+                'string',
+                'max:10000',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (mb_strlen(mb_trim(html_entity_decode(strip_tags((string) $value)))) > 1000) {
+                        $fail('The bio may not be longer than 1,000 characters.');
+                    }
+                },
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return [
+            'bio.max' => 'The bio has too much formatting. Please shorten it.',
         ];
     }
 

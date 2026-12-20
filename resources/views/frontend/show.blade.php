@@ -51,7 +51,7 @@
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                     <flux:icon.clock variant="micro" />
-                    {{ $blog->readingTimeInMinutes() }} min read
+                    {{ $blog->reading_time }} min read
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                     <flux:icon.eye variant="micro" />

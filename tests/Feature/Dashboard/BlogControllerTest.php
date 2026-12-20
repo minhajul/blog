@@ -27,7 +27,7 @@ it('authenticated user can view the blog create page', function () {
 });
 
 it('authenticated user can create a blog', function () {
-    Storage::fake('blog');
+    Storage::fake('public');
 
     $this->post(route('dashboard.blogs.store'), [
         'title' => fake()->title(),
@@ -45,7 +45,7 @@ it('authenticated user can view a blog for editing', function () {
 });
 
 it('authenticated user can update a blog', function () {
-    Storage::fake('blog');
+    Storage::fake('public');
 
     $blog = Blog::factory()->create();
 
@@ -161,4 +161,41 @@ it('shows the saved message as a toast after creating a post', function () {
     ]);
 
     $response->assertOk()->assertSee("notify('Draft saved.')", false);
+});
+
+it('uploads an editor image under a generated name and returns its URL', function () {
+    Storage::fake('public');
+
+    $response = $this->postJson(route('dashboard.blogs.upload.file'), [
+        'file' => UploadedFile::fake()->image('../../evil name.png'),
+    ]);
+
+    $response->assertCreated();
+    $files = Storage::disk('public')->files('blog');
+    expect($files)->toHaveCount(1)
+        ->and($files[0])->toMatch('/^blog\/[A-Za-z0-9]{40}\.png$/')
+        ->and($response->json('url'))->toBe(Storage::disk('public')->url($files[0]));
+});
+
+it('rejects an editor upload that is not an image', function () {
+    Storage::fake('public');
+
+    $response = $this->postJson(route('dashboard.blogs.upload.file'), [
+        'file' => UploadedFile::fake()->create('shell.php', 1, 'application/x-php'),
+    ]);
+
+    $response->assertUnprocessable()->assertJsonValidationErrors('file');
+    expect(Storage::disk('public')->allFiles())->toBeEmpty();
+});
+
+it('does not let guests upload editor images', function () {
+    Storage::fake('public');
+    auth()->logout();
+
+    $response = $this->post(route('dashboard.blogs.upload.file'), [
+        'file' => UploadedFile::fake()->image('photo.png'),
+    ]);
+
+    $response->assertRedirect(route('login'));
+    expect(Storage::disk('public')->allFiles())->toBeEmpty();
 });

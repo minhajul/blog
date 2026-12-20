@@ -30,7 +30,11 @@ final class Dashboard extends Component
             'firstName' => str($user->name)->before(' ')->toString(),
             'stats' => $this->stats($postsByStatus, $totalReads),
             'totalReads' => $totalReads,
-            'topPosts' => Blog::published()->orderByDesc('hit_count')->limit(5)->get(),
+            'topPosts' => Blog::published()
+                ->select(['id', 'title', 'slug', 'banner_path', 'hit_count', 'reading_time', 'created_at'])
+                ->orderByDesc('hit_count')
+                ->limit(5)
+                ->get(),
         ]);
     }
 

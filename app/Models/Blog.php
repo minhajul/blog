@@ -9,9 +9,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
+ * @property int $reading_time
  * @property-read string $short_details
  */
 final class Blog extends Model
@@ -48,25 +50,18 @@ final class Blog extends Model
     }
 
     // Methods
+    /**
+     * Get the public URL of the banner, or a placeholder image when the post has none.
+     */
     public function bannerUrl(): string
     {
         $banner = $this->banner_path;
 
         if (! empty($banner)) {
-            return asset($banner);
+            return Storage::disk('public')->url($banner);
         }
 
         return 'https://picsum.photos/seed/picsum/450/250';
-    }
-
-    /**
-     * Estimate how long the post takes to read, assuming 200 words per minute.
-     */
-    public function readingTimeInMinutes(): int
-    {
-        $wordCount = str_word_count(strip_tags((string) $this->details));
-
-        return max(1, (int) ceil($wordCount / 200));
     }
 
     public function isPublished(): bool
@@ -107,6 +102,12 @@ final class Blog extends Model
 
             $table->slug = $slug;
         });
+
+        self::saving(function (Blog $blog): void {
+            if ($blog->isDirty('details')) {
+                $blog->reading_time = self::estimateReadingTime($blog->details);
+            }
+        });
     }
 
     /**
@@ -116,6 +117,7 @@ final class Blog extends Model
     {
         return [
             'status' => BlogStatus::class,
+            'reading_time' => 'integer',
         ];
     }
 
@@ -125,5 +127,15 @@ final class Blog extends Model
         return Attribute::make(
             get: fn (mixed $value, array $attributes) => Str::limit(strip_tags($attributes['details']), 200)
         );
+    }
+
+    /**
+     * Estimate how long the given post body takes to read, assuming 200 words per minute.
+     */
+    private static function estimateReadingTime(?string $details): int
+    {
+        $wordCount = str_word_count(strip_tags((string) $details));
+
+        return max(1, (int) ceil($wordCount / 200));
     }
 }

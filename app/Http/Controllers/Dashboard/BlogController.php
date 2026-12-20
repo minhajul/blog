@@ -6,10 +6,12 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BlogRequest;
+use App\Http\Requests\EditorImageUploadRequest;
 use App\Models\Blog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 final class BlogController extends Controller
@@ -23,7 +25,7 @@ final class BlogController extends Controller
     {
         $blog = Blog::create([
             ...$request->only(['title', 'details', 'status']),
-            'banner_path' => $request->hasFile('banner') ? $this->storeBanner($request) : null,
+            'banner_path' => $request->hasFile('banner') ? $this->storeImage($request->file('banner')) : null,
         ]);
 
         session()->flash('toast', $blog->isPublished() ? 'Post published.' : 'Draft saved.');
@@ -42,7 +44,7 @@ final class BlogController extends Controller
 
         $blog->update([
             ...$request->only(['title', 'details', 'status']),
-            ...($request->hasFile('banner') ? ['banner_path' => $this->storeBanner($request)] : []),
+            ...($request->hasFile('banner') ? ['banner_path' => $this->storeImage($request->file('banner'))] : []),
         ]);
 
         session()->flash('toast', match (true) {
@@ -54,36 +56,23 @@ final class BlogController extends Controller
         return redirect()->back();
     }
 
-    public function upload(Request $request)
+    /**
+     * Store an image attached in the post editor under a generated name and return its public URL.
+     */
+    public function upload(EditorImageUploadRequest $request): JsonResponse
     {
-        if (! $request->hasFile('file')) {
-            return null;
-        }
+        $path = $this->storeImage($request->file('file'));
 
-        $fileNameWithExtension = $request->file('file')->getClientOriginalName();
-
-        $fileName = pathinfo($fileNameWithExtension, PATHINFO_FILENAME);
-
-        $extension = $request->file('file')->getClientOriginalExtension();
-
-        $fileNameToStore = $fileName.'_'.time().'.'.$extension;
-
-        $request->file('file')->storeAs('blog/', $fileNameToStore);
-
-        $path = asset('blog/'.$fileNameToStore);
-
-        echo $path;
-
-        exit;
+        return response()->json([
+            'url' => Storage::disk('public')->url($path),
+        ], 201);
     }
 
     /**
-     * Store an uploaded banner under a random file name and return its path.
+     * Store a banner or editor image on the public disk under a generated name and return its path.
      */
-    private function storeBanner(BlogRequest $request): string
+    private function storeImage(UploadedFile $image): string
     {
-        $banner = $request->file('banner');
-
-        return $banner->storeAs('blog', Str::random(5).'.'.$banner->extension());
+        return $image->store('blog', 'public');
     }
 }
