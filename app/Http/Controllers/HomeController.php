@@ -27,7 +27,10 @@ final class HomeController extends Controller
         return view('frontend.show', compact('blog'));
     }
 
-    public function verify($email): RedirectResponse
+    /**
+     * Confirm a subscription from the signed link in the confirmation email.
+     */
+    public function verify(string $email): RedirectResponse
     {
         $subscriber = Subscriber::whereEmail($email)->firstOrFail();
 

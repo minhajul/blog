@@ -26,7 +26,9 @@ Route::get('/experiences', ExperienceController::class)->name('experiences');
 
 Route::get('/contact', ContactUs::class)->name('contact');
 
-Route::get('/verify/subscription/{email}', [HomeController::class, 'verify'])->name('subscription.verify');
+Route::get('/verify/subscription/{email}', [HomeController::class, 'verify'])
+    ->middleware('signed')
+    ->name('subscription.verify');
 
 Route::group(['middleware' => 'auth', 'prefix' => 'dashboard'], function () {
     Route::get('/', Dashboard::class)->name('dashboard');
