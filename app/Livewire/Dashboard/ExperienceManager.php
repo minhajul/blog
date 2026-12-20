@@ -7,9 +7,13 @@ namespace App\Livewire\Dashboard;
 use App\Livewire\Forms\ExperienceForm;
 use App\Models\Experience;
 use Flux\Flux;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+#[Layout('components.layouts.dashboard')]
+#[Title('Experiences')]
 final class ExperienceManager extends Component
 {
     use WithPagination;

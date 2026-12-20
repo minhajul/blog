@@ -1,4 +1,4 @@
-<x-layouts.dashboard>
+<div>
     <x-dashboard.heading title="Settings" description="Manage your public profile and account security." />
 
     <div class="mt-6 space-y-3">
@@ -20,4 +20,4 @@
             <livewire:dashboard.profile.password/>
         </div>
     </section>
-</x-layouts.dashboard>
+</div>

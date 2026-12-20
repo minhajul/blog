@@ -1,4 +1,4 @@
-<x-layouts.dashboard>
+<div>
     <x-dashboard.heading title="Experiences" description="Roles and companies shown on your career timeline.">
         <x-slot:actions>
             <flux:button wire:click="create" variant="primary" icon="plus">New experience</flux:button>
@@ -83,4 +83,4 @@
             </div>
         </form>
     </flux:modal>
-</x-layouts.dashboard>
+</div>

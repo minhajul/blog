@@ -1,4 +1,4 @@
-<x-layouts.dashboard>
+<div>
     <x-dashboard.heading title="Contacts" description="Messages sent through the contact form." />
 
     <div class="mt-6 overflow-hidden card">
@@ -49,4 +49,4 @@
             <flux:pagination :paginator="$contacts" />
         </div>
     @endif
-</x-layouts.dashboard>
+</div>

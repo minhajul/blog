@@ -4,7 +4,7 @@
     ['label' => 'Total reads', 'value' => $analytics['total_hit_count'], 'icon' => 'eye'],
 ])
 
-<x-layouts.dashboard>
+<div>
     <div class="card flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
         <img src="{{ $user->avatarUrl() }}" alt="" class="size-16 shrink-0 rounded-xl border border-line object-cover">
         <div>
@@ -25,4 +25,4 @@
             </div>
         @endforeach
     </div>
-</x-layouts.dashboard>
+</div>

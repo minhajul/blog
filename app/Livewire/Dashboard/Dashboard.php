@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Livewire\Dashboard;
 
 use App\Models\Blog;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Layout('components.layouts.dashboard')]
+#[Title('Overview')]
 final class Dashboard extends Component
 {
     public function render()
