@@ -9,5 +9,11 @@
         <flux:icon :icon="$icon" />
     </div>
     <p class="mt-4 font-medium text-ink">{{ $title }}</p>
-    <p class="mt-1 text-sm text-ink-muted">{{ $description ?? $slot }}</p>
+    <p class="mt-1 max-w-sm text-sm text-ink-muted">{{ $description ?? $slot }}</p>
+
+    @isset($actions)
+        <div class="mt-6 flex items-center gap-2">
+            {{ $actions }}
+        </div>
+    @endisset
 </div>

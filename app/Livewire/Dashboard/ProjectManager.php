@@ -7,62 +7,71 @@ namespace App\Livewire\Dashboard;
 use App\Livewire\Forms\ProjectForm;
 use App\Models\Project;
 use Flux\Flux;
+use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 #[Layout('components.layouts.dashboard')]
 #[Title('Projects')]
 final class ProjectManager extends Component
 {
-    use WithPagination;
-
     public ProjectForm $form;
 
-    public $projects = [];
+    public ?int $deletingProjectId = null;
 
-    public function mount()
-    {
-        $this->loadProjects();
-    }
+    public string $deletingProjectTitle = '';
 
-    public function loadProjects()
-    {
-        $this->projects = Project::query()->get();
-    }
-
-    public function create()
+    public function create(): void
     {
         $this->form->reset();
+        $this->resetValidation();
 
         Flux::modal('project-modal')->show();
     }
 
-    public function edit(Project $project)
+    public function edit(Project $project): void
     {
+        $this->resetValidation();
         $this->form->setProject($project);
 
         Flux::modal('project-modal')->show();
     }
 
-    public function save()
+    public function save(): void
     {
+        $isUpdating = $this->form->project !== null;
+
         $this->form->save();
 
-        $this->dispatch(
-            'show-message',
-            message: $this->form->project ? 'Project updated.' : 'Project created.',
-            type: 'success'
-        );
+        Flux::modal('project-modal')->close();
 
-        Flux::modals()->close();
-
-        $this->loadProjects();
+        $this->dispatch('show-message', message: $isUpdating ? 'Project updated.' : 'Project created.', type: 'success');
     }
 
-    public function render()
+    public function confirmDelete(int $projectId): void
     {
-        return view('livewire.dashboard.project-manager');
+        $this->deletingProjectId = $projectId;
+        $this->deletingProjectTitle = (string) Project::whereKey($projectId)->value('title');
+
+        Flux::modal('delete-project')->show();
+    }
+
+    public function delete(): void
+    {
+        Project::findOrFail($this->deletingProjectId)->delete();
+
+        $this->reset('deletingProjectId', 'deletingProjectTitle');
+
+        Flux::modal('delete-project')->close();
+
+        $this->dispatch('show-message', message: 'Project deleted.', type: 'success');
+    }
+
+    public function render(): View
+    {
+        return view('livewire.dashboard.project-manager', [
+            'projects' => Project::query()->latest()->get(),
+        ]);
     }
 }
