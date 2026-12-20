@@ -63,4 +63,21 @@ describe('Experience Model', function () {
         expect($experience->workDuration)
             ->toBe('Jan 2020 - Jan 2021');
     });
+    it('counts a role shorter than a month as one month', function () {
+        $experience = Experience::factory()->make([
+            'start_date' => Carbon::parse('2024-03-01'),
+            'end_date' => Carbon::parse('2024-03-20'),
+        ]);
+
+        expect($experience->tenure())->toBe('1 mo');
+    });
+
+    it('spells out years and months of tenure', function () {
+        $experience = Experience::factory()->make([
+            'start_date' => Carbon::parse('2018-01-01'),
+            'end_date' => Carbon::parse('2021-02-01'),
+        ]);
+
+        expect($experience->tenure())->toBe('3 yrs 1 mo');
+    });
 });
