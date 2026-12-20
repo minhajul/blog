@@ -33,7 +33,7 @@ final class SubscriberConfirmation extends Mailable
      */
     public function build(): self
     {
-        return $this->markdown('emails.subscriber.confirmation', [
+        return $this->subject('Confirm your subscription to '.config('app.name'))->markdown('emails.subscriber.confirmation', [
             'url' => URL::temporarySignedRoute('subscription.verify', now()->addDays(7), ['email' => $this->subscriber->email]),
         ]);
     }
