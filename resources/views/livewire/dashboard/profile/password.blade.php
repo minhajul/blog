@@ -1,4 +1,4 @@
-<form wire:submit="update" class="card min-w-0">
+<form wire:submit="update" class="card">
     <div class="space-y-5 p-5 sm:p-6">
         <flux:input type="password" label="Current password" wire:model="current_password" autocomplete="current-password" viewable />
 

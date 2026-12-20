@@ -1,5 +1,8 @@
 @php
     $columns = 'md:grid-cols-[minmax(0,1fr)_7rem_5.5rem_8.5rem_2.5rem]';
+    /* Every row shares the tab's status, so derive its display once. */
+    $isPublishedTab = $currentStatus === \App\Enums\BlogStatus::PUBLISHED;
+    $isArchivedTab = $currentStatus === \App\Enums\BlogStatus::ARCHIVED;
 @endphp
 
 <div>
@@ -69,18 +72,16 @@
 
                 <ul class="divide-y divide-line">
                     @foreach($blogs as $blog)
-                        @php($status = \App\Enums\BlogStatus::from($blog->status))
-
                         <li wire:key="blog-{{ $blog->id }}" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3.5 transition hover:bg-surface-raised/50 {{ $columns }}">
                             <div class="flex min-w-0 items-center gap-4">
                                 <img src="{{ $blog->bannerUrl() }}" alt="" loading="lazy" class="h-12 w-20 shrink-0 rounded-lg border border-line object-cover max-sm:hidden">
 
                                 <div class="min-w-0">
                                     <a href="{{ route('dashboard.blogs.edit', $blog) }}" class="block truncate font-medium text-ink transition hover:text-primary">{{ $blog->title }}</a>
-                                    <p class="mt-0.5 truncate font-mono text-xs text-ink-subtle">/details/{{ $blog->slug }}</p>
+                                    <p class="mt-0.5 truncate font-mono text-xs text-ink-subtle">{{ route('blog.show', $blog, absolute: false) }}</p>
 
                                     <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted md:hidden">
-                                        <flux:badge size="sm" :color="$status->badgeColor()">{{ $status->label() }}</flux:badge>
+                                        <flux:badge size="sm" :color="$currentStatus->badgeColor()">{{ $currentStatus->label() }}</flux:badge>
                                         <span class="inline-flex items-center gap-1 font-mono tabular-nums"><flux:icon.eye variant="micro" class="text-ink-subtle" />{{ number_format($blog->hit_count) }}</span>
                                         <span>Updated {{ $blog->updated_at->diffForHumans() }}</span>
                                     </div>
@@ -88,7 +89,7 @@
                             </div>
 
                             <div class="max-md:hidden">
-                                <flux:badge size="sm" :color="$status->badgeColor()">{{ $status->label() }}</flux:badge>
+                                <flux:badge size="sm" :color="$currentStatus->badgeColor()">{{ $currentStatus->label() }}</flux:badge>
                             </div>
 
                             <div class="inline-flex items-center gap-1.5 font-mono text-sm text-ink tabular-nums max-md:hidden">
@@ -106,11 +107,11 @@
                                 <flux:menu>
                                     <flux:menu.item icon="pencil-square" :href="route('dashboard.blogs.edit', $blog)">Edit</flux:menu.item>
 
-                                    @if($blog->isPublished())
+                                    @if($isPublishedTab)
                                         <flux:menu.item icon="arrow-up-right" :href="route('blog.show', $blog)" target="_blank">View post</flux:menu.item>
                                     @endif
 
-                                    @unless($blog->isArchived())
+                                    @unless($isArchivedTab)
                                         <flux:menu.separator />
                                         <flux:menu.item icon="archive-box" variant="danger" wire:click="confirmArchive({{ $blog->id }})">Archive</flux:menu.item>
                                     @endunless
@@ -134,7 +135,7 @@
             <div>
                 <flux:heading size="lg">Archive this post?</flux:heading>
                 <flux:text class="mt-2">
-                    “{{ $this->archivingBlog?->title }}” will no longer be listed on the blog. You can still find it under Archived.
+                    “{{ $archivingBlogTitle }}” will no longer be listed on the blog. You can still find it under Archived.
                 </flux:text>
             </div>
 

@@ -17,10 +17,9 @@
     </flux:modal.trigger>
 @endif
 
-@if($isPublished)
-    <flux:button type="submit" form="blog-form" name="status" :value="\App\Enums\BlogStatus::DRAFTED->value" variant="ghost" size="sm" class="max-sm:hidden">Unpublish</flux:button>
-    <flux:button type="submit" form="blog-form" name="status" :value="\App\Enums\BlogStatus::PUBLISHED->value" variant="primary" size="sm">Update</flux:button>
-@else
-    <flux:button type="submit" form="blog-form" name="status" :value="\App\Enums\BlogStatus::DRAFTED->value" variant="ghost" size="sm">Save draft</flux:button>
-    <flux:button type="submit" form="blog-form" name="status" :value="\App\Enums\BlogStatus::PUBLISHED->value" variant="primary" size="sm">Publish</flux:button>
-@endif
+<flux:button type="submit" form="blog-form" name="status" :value="\App\Enums\BlogStatus::DRAFTED->value" variant="ghost" size="sm" :class="$isPublished ? 'max-sm:hidden' : null">
+    {{ $isPublished ? 'Unpublish' : 'Save draft' }}
+</flux:button>
+<flux:button type="submit" form="blog-form" name="status" :value="\App\Enums\BlogStatus::PUBLISHED->value" variant="primary" size="sm">
+    {{ $isPublished ? 'Update' : 'Publish' }}
+</flux:button>

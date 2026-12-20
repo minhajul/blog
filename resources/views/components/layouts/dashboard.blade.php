@@ -1,6 +1,6 @@
 @props([
     'title' => null,
-    'focus' => false,
+    'bare' => false,
     'bar' => null,
     'actions' => null,
 ])
@@ -92,18 +92,20 @@
             <flux:sidebar.toggle icon="bars-2" class="lg:hidden" />
 
             <div class="flex min-w-0 items-center gap-2 sm:gap-3">
-                @isset($bar)
-                    {{ $bar }}
-                @elseif($currentSection && $currentPath !== $currentSection['path'])
+                @if($currentSection && $currentPath !== $currentSection['path'])
                     <a href="{{ $currentSection['url'] }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm font-medium text-ink-muted transition hover:text-ink">
                         <flux:icon.arrow-left variant="micro" />
                         {{ $currentSection['label'] }}
                     </a>
 
-                    @if($title)
-                        <span class="h-4 w-px shrink-0 bg-line"></span>
+                    <span class="h-4 w-px shrink-0 bg-line max-sm:hidden"></span>
+
+                    {{-- Pages can replace the trailing page label with their own context (e.g. a post's status). --}}
+                    @isset($bar)
+                        {{ $bar }}
+                    @elseif($title)
                         <span class="chip truncate">{{ $title }}</span>
-                    @endif
+                    @endisset
                 @elseif($currentSection)
                     <span class="inline-flex items-center gap-2 px-1.5 text-sm font-medium text-ink">
                         <flux:icon :icon="$currentSection['icon']" variant="micro" class="text-ink-subtle" />
@@ -116,10 +118,11 @@
 
             <x-theme-toggle :class="$actions ? 'max-md:hidden' : null" />
 
-            {{ $actions ?? '' }}
+            {{ $actions }}
         </header>
 
-        @if($focus)
+        @if($bare)
+            {{-- Bare pages (the post editor) lay out their own content. --}}
             {{ $slot }}
         @else
             <div class="relative isolate">

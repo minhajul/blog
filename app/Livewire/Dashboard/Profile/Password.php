@@ -4,44 +4,25 @@ declare(strict_types=1);
 
 namespace App\Livewire\Dashboard\Profile;
 
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 use Livewire\Component;
 
 final class Password extends Component
 {
-    public $current_password;
+    public string $current_password = '';
 
-    public $password;
+    public string $password = '';
 
-    public $password_confirmation;
-
-    protected $rules = [
-        'current_password' => 'required',
-        'password' => 'required|confirmed|min:6',
-    ];
-
-    public function mount()
-    {
-        $this->current_password = '';
-        $this->password = '';
-        $this->password_confirmation = '';
-    }
+    public string $password_confirmation = '';
 
     public function update(): void
     {
-        $this->validate();
+        $this->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', 'min:6'],
+        ]);
 
-        $user = User::find(auth()->id());
-
-        if (! Hash::check($this->current_password, $user->password)) {
-            $this->reset('current_password');
-            $this->addError('current_password', 'The current password is incorrect.');
-
-            return;
-        }
-
-        $user->update([
+        auth()->user()->update([
             'password' => $this->password,
         ]);
 
@@ -50,7 +31,7 @@ final class Password extends Component
         $this->dispatch('show-message', message: 'Password updated.', type: 'success');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.dashboard.profile.password');
     }

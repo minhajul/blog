@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\BlogStatus;
 use App\Models\Blog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -60,7 +61,7 @@ describe('Blog Model', function () {
 
         $blog->markAsArchived();
 
-        expect($blog->fresh()->status)->toBe('archived');
+        expect($blog->fresh()->status)->toBe(BlogStatus::ARCHIVED);
     });
 
     it('returns only published blogs using published scope', function () {
@@ -71,7 +72,7 @@ describe('Blog Model', function () {
         $blogs = Blog::published()->get();
 
         expect($blogs)->toHaveCount(2)
-            ->and($blogs->every(fn ($blog) => $blog->status === 'published'))
+            ->and($blogs->every(fn ($blog) => $blog->status === BlogStatus::PUBLISHED))
             ->toBeTrue();
     });
 
@@ -83,7 +84,7 @@ describe('Blog Model', function () {
         $blogs = Blog::drafted()->get();
 
         expect($blogs)->toHaveCount(2)
-            ->and($blogs->every(fn ($blog) => $blog->status === 'drafted'))
+            ->and($blogs->every(fn ($blog) => $blog->status === BlogStatus::DRAFTED))
             ->toBeTrue();
     });
 
@@ -95,7 +96,7 @@ describe('Blog Model', function () {
         $blogs = Blog::archived()->get();
 
         expect($blogs)->toHaveCount(2)
-            ->and($blogs->every(fn ($blog) => $blog->status === 'archived'))
+            ->and($blogs->every(fn ($blog) => $blog->status === BlogStatus::ARCHIVED))
             ->toBeTrue();
     });
 });

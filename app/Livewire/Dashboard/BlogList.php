@@ -8,7 +8,6 @@ use App\Enums\BlogStatus;
 use App\Models\Blog;
 use Flux\Flux;
 use Illuminate\View\View;
-use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -44,6 +43,8 @@ final class BlogList extends Component
 
     public ?int $archivingBlogId = null;
 
+    public string $archivingBlogTitle = '';
+
     public function updatedKeywords(): void
     {
         $this->resetPage();
@@ -51,7 +52,7 @@ final class BlogList extends Component
 
     public function filterByStatus(string $status): void
     {
-        $this->status = (BlogStatus::tryFrom($status) ?? BlogStatus::PUBLISHED)->value;
+        $this->status = $status;
 
         $this->resetPage();
     }
@@ -70,9 +71,10 @@ final class BlogList extends Component
         $this->resetPage();
     }
 
-    public function confirmArchive(Blog $blog): void
+    public function confirmArchive(int $blogId): void
     {
-        $this->archivingBlogId = $blog->id;
+        $this->archivingBlogId = $blogId;
+        $this->archivingBlogTitle = (string) Blog::whereKey($blogId)->value('title');
 
         Flux::modal('archive-blog')->show();
     }
@@ -81,17 +83,11 @@ final class BlogList extends Component
     {
         Blog::findOrFail($this->archivingBlogId)->markAsArchived();
 
-        $this->archivingBlogId = null;
+        $this->reset('archivingBlogId', 'archivingBlogTitle');
 
         Flux::modal('archive-blog')->close();
 
         $this->dispatch('show-message', message: 'Post archived.', type: 'success');
-    }
-
-    #[Computed]
-    public function archivingBlog(): ?Blog
-    {
-        return $this->archivingBlogId ? Blog::find($this->archivingBlogId) : null;
     }
 
     public function render(): View
@@ -101,7 +97,7 @@ final class BlogList extends Component
         $activeDirection = $this->sortDirection === 'asc' ? 'asc' : 'desc';
 
         $blogs = Blog::query()
-            ->select(['id', 'title', 'slug', 'status', 'banner_path', 'hit_count', 'created_at', 'updated_at'])
+            ->select(['id', 'title', 'slug', 'status', 'banner_path', 'hit_count', 'updated_at'])
             ->where('status', $status->value)
             ->when($this->keywords !== '', fn ($query) => $query->whereLikes(['title', 'details'], $this->keywords))
             ->orderBy($activeSort, $activeDirection)

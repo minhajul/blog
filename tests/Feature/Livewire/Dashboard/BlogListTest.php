@@ -37,9 +37,13 @@ describe('filtering', function () {
     });
 
     test('falls back to published for an unknown status', function () {
+        Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'title' => 'A published post']);
+        Blog::factory()->create(['status' => BlogStatus::DRAFTED->value, 'title' => 'A drafted post']);
+
         Livewire::test(BlogList::class)
             ->call('filterByStatus', 'deleted')
-            ->assertSet('status', BlogStatus::PUBLISHED->value);
+            ->assertSee('A published post')
+            ->assertDontSee('A drafted post');
     });
 
     test('shows the number of posts in each status', function () {
@@ -101,12 +105,13 @@ describe('sorting', function () {
     });
 
     test('falls back to the default order for a tampered sort column', function () {
-        Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value]);
+        Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'title' => 'Older post', 'updated_at' => now()->subDay()]);
+        Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'title' => 'Newer post', 'updated_at' => now()]);
 
         Livewire::withQueryParams(['sort' => 'details; drop table blogs'])
             ->test(BlogList::class)
             ->assertOk()
-            ->assertViewHas('activeSort', 'updated_at');
+            ->assertSeeInOrder(['Newer post', 'Older post']);
     });
 });
 
@@ -117,12 +122,14 @@ describe('archiving', function () {
         Livewire::test(BlogList::class)
             ->call('confirmArchive', $blog->id)
             ->assertSet('archivingBlogId', $blog->id)
+            ->assertSet('archivingBlogTitle', 'Old news')
             ->assertSee('“Old news” will no longer be listed on the blog.', false)
             ->call('archive')
             ->assertSet('archivingBlogId', null)
+            ->assertSet('archivingBlogTitle', '')
             ->assertDispatched('show-message', message: 'Post archived.', type: 'success');
 
-        expect($blog->fresh()->status)->toBe(BlogStatus::ARCHIVED->value);
+        expect($blog->fresh()->status)->toBe(BlogStatus::ARCHIVED);
     });
 
     test('does not archive anything before confirmation', function () {
@@ -131,6 +138,6 @@ describe('archiving', function () {
         Livewire::test(BlogList::class)
             ->call('confirmArchive', $blog->id);
 
-        expect($blog->fresh()->status)->toBe(BlogStatus::PUBLISHED->value);
+        expect($blog->fresh()->status)->toBe(BlogStatus::PUBLISHED);
     });
 });

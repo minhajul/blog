@@ -41,7 +41,6 @@ Route::group(['middleware' => 'auth', 'prefix' => 'dashboard'], function () {
     Route::get('/blogs/{blog}/edit', [BlogController::class, 'edit'])->name('dashboard.blogs.edit');
     Route::put('/blogs/{blog}/edit', [BlogController::class, 'update'])->name('dashboard.blogs.update');
     Route::post('/upload/file', [BlogController::class, 'upload'])->name('dashboard.blogs.upload.file');
-    Route::get('/blogs/archived/{blog}', [BlogController::class, 'markAsArchived'])->name('dashboard.blogs.archived');
 
     Route::get('/subscribers', Subscribers::class)->name('subscribers.index');
     Route::get('/settings', Settings::class)->name('dashboard.settings');

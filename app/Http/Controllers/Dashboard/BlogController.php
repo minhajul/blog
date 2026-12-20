@@ -21,21 +21,12 @@ final class BlogController extends Controller
 
     public function store(BlogRequest $request): RedirectResponse
     {
-        $bannerPath = null;
-
-        if ($request->file('banner')) {
-            $fileName = Str::random(5).'.'.$request->file('banner')->extension();
-            $bannerPath = $request->file('banner')->storeAs('blog', $fileName);
-        }
-
         $blog = Blog::create([
-            'title' => $request->input('title'),
-            'status' => $request->input('status'),
-            'details' => $request->input('details'),
-            'banner_path' => $bannerPath,
+            ...$request->only(['title', 'details', 'status']),
+            'banner_path' => $request->hasFile('banner') ? $this->storeBanner($request) : null,
         ]);
 
-        session()->flash('success', $blog->isPublished() ? 'Post published.' : 'Draft saved.');
+        session()->flash('toast', $blog->isPublished() ? 'Post published.' : 'Draft saved.');
 
         return redirect()->route('dashboard.blogs.edit', $blog);
     }
@@ -47,18 +38,14 @@ final class BlogController extends Controller
 
     public function update(BlogRequest $request, Blog $blog): RedirectResponse
     {
-        if ($request->file('banner')) {
-            $fileName = Str::random(5).'.'.$request->file('banner')->extension();
-            $bannerPath = $request->file('banner')->storeAs('blog', $fileName);
-
-            $request['banner_path'] = $bannerPath;
-        }
-
         $wasPublished = $blog->isPublished();
 
-        $blog->update($request->all());
+        $blog->update([
+            ...$request->only(['title', 'details', 'status']),
+            ...($request->hasFile('banner') ? ['banner_path' => $this->storeBanner($request)] : []),
+        ]);
 
-        session()->flash('success', match (true) {
+        session()->flash('toast', match (true) {
             ! $blog->isPublished() => 'Draft saved.',
             $wasPublished => 'Changes saved.',
             default => 'Post published.',
@@ -90,12 +77,13 @@ final class BlogController extends Controller
         exit;
     }
 
-    public function markAsArchived(Blog $blog): RedirectResponse
+    /**
+     * Store an uploaded banner under a random file name and return its path.
+     */
+    private function storeBanner(BlogRequest $request): string
     {
-        $blog->markAsArchived();
+        $banner = $request->file('banner');
 
-        session()->flash('success', 'Your has been posted!');
-
-        return redirect()->back();
+        return $banner->storeAs('blog', Str::random(5).'.'.$banner->extension());
     }
 }

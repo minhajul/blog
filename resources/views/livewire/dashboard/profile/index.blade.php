@@ -1,16 +1,13 @@
-<form wire:submit="save" class="card min-w-0">
+@php
+    $user = auth()->user();
+    $photoUrl = $avatar && ! $errors->has('avatar') ? $avatar->temporaryUrl() : ($user->hasAvatar() ? $user->avatarUrl() : null);
+@endphp
+
+<form wire:submit="save" class="card">
     <div class="space-y-6 p-5 sm:p-6">
         <div class="flex items-center gap-5">
-            <div class="relative size-20 shrink-0">
-                @if($avatar && ! $errors->has('avatar'))
-                    <img src="{{ $avatar->temporaryUrl() }}" alt="" class="size-20 rounded-2xl border border-line object-cover">
-                @elseif(auth()->user()->hasAvatar())
-                    <img src="{{ auth()->user()->avatarUrl() }}" alt="" class="size-20 rounded-2xl border border-line object-cover">
-                @else
-                    <div class="grid size-20 place-items-center rounded-2xl bg-primary-soft text-2xl font-semibold text-primary">
-                        {{ str($name)->explode(' ')->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->join('') ?: '?' }}
-                    </div>
-                @endif
+            <div class="relative shrink-0">
+                <flux:avatar size="xl" :src="$photoUrl" :name="$name" class="size-20 text-2xl [--avatar-radius:var(--radius-2xl)]" />
 
                 <div wire:loading.flex wire:target="avatar" class="absolute inset-0 items-center justify-center rounded-2xl bg-surface/70">
                     <flux:icon.loading variant="mini" class="text-ink-muted" />
@@ -21,7 +18,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <label for="avatar-upload" class="btn-secondary cursor-pointer px-3 py-1.5">
                         <flux:icon.photo variant="micro" />
-                        {{ auth()->user()->hasAvatar() || $avatar ? 'Change photo' : 'Upload photo' }}
+                        {{ $photoUrl ? 'Change photo' : 'Upload photo' }}
                     </label>
 
                     @if($avatar)
@@ -32,9 +29,7 @@
                 <p class="mt-2 text-xs text-ink-subtle">JPG, PNG or WebP, up to 2 MB.</p>
                 <input id="avatar-upload" type="file" wire:model="avatar" accept="image/*" class="sr-only">
 
-                @error('avatar')
-                    <p class="mt-1 text-sm font-medium text-red-500">{{ $message }}</p>
-                @enderror
+                <flux:error name="avatar" class="mt-1" />
             </div>
         </div>
 

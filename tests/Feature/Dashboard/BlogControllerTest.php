@@ -102,8 +102,8 @@ it('opens the new post for editing after it is created', function (string $statu
 
     $blog = Blog::where('title', 'A fresh post')->sole();
     $response->assertRedirect(route('dashboard.blogs.edit', $blog))
-        ->assertSessionHas('success', $message);
-    expect($blog->status)->toBe($status);
+        ->assertSessionHas('toast', $message);
+    expect($blog->status)->toBe(BlogStatus::from($status));
 })->with([
     'published' => [BlogStatus::PUBLISHED->value, 'Post published.'],
     'drafted' => [BlogStatus::DRAFTED->value, 'Draft saved.'],
@@ -119,10 +119,10 @@ it('saves changes to a post with a message for its new status', function (string
     ]);
 
     $response->assertRedirect(route('dashboard.blogs.edit', $blog))
-        ->assertSessionHas('success', $message);
+        ->assertSessionHas('toast', $message);
     expect($blog->fresh())
         ->title->toBe('Renamed post')
-        ->status->toBe($to);
+        ->status->toBe(BlogStatus::from($to));
 })->with([
     'publishing a draft' => [BlogStatus::DRAFTED->value, BlogStatus::PUBLISHED->value, 'Post published.'],
     'updating a published post' => [BlogStatus::PUBLISHED->value, BlogStatus::PUBLISHED->value, 'Changes saved.'],
@@ -152,3 +152,13 @@ it('offers status-appropriate actions on the edit page', function (string $statu
     'drafted post' => [BlogStatus::DRAFTED->value, 'Save draft', 'Publish'],
     'archived post' => [BlogStatus::ARCHIVED->value, 'Save draft', 'Publish'],
 ]);
+
+it('shows the saved message as a toast after creating a post', function () {
+    $response = $this->followingRedirects()->post(route('dashboard.blogs.store'), [
+        'title' => 'A fresh post',
+        'details' => '<div>Hello</div>',
+        'status' => BlogStatus::DRAFTED->value,
+    ]);
+
+    $response->assertOk()->assertSee("notify('Draft saved.')", false);
+});
