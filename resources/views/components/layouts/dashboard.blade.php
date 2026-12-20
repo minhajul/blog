@@ -13,6 +13,7 @@
         ['label' => __('Experiences'), 'route' => 'dashboard.experiences.index', 'icon' => 'briefcase', 'pattern' => 'dashboard/experiences*'],
         ['label' => __('Subscribers'), 'route' => 'subscribers.index', 'icon' => 'chart-bar-square', 'pattern' => 'dashboard/subscribers*'],
         ['label' => __('Contacts'), 'route' => 'contacts.index', 'icon' => 'users', 'pattern' => 'dashboard/contacts*'],
+        ['label' => __('Settings'), 'route' => 'dashboard.settings', 'icon' => 'cog-6-tooth', 'pattern' => 'dashboard/settings*'],
     ];
 @endphp
 
