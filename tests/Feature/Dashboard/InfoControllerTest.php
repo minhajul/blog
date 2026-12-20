@@ -2,10 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Enums\BlogStatus;
+use App\Livewire\Dashboard\Dashboard;
 use App\Livewire\Dashboard\Profile\Index as ProfileForm;
 use App\Livewire\Dashboard\Profile\Password as PasswordForm;
+use App\Models\Blog;
+use App\Models\Contact;
+use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class)->group('dashboard', 'info');
 
@@ -44,3 +51,59 @@ it('redirects guests away from the settings page', function () {
     $this->get(route('dashboard.settings'))
         ->assertRedirect(route('login'));
 });
+
+it('shows blog, subscriber and message totals on the overview', function () {
+    $user = User::factory()->create();
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 40]);
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 2]);
+    Blog::factory()->create(['status' => BlogStatus::DRAFTED->value, 'hit_count' => 0]);
+    Blog::factory()->create(['status' => BlogStatus::ARCHIVED->value, 'hit_count' => 7]);
+    Subscriber::factory()->count(2)->create();
+    Subscriber::factory()->create(['verified_at' => null]);
+    Contact::factory()->create();
+    Contact::factory()->create(['created_at' => now()->subDays(45)]);
+
+    $component = Livewire::actingAs($user)->test(Dashboard::class);
+
+    $component->assertViewHas('stats', fn (array $stats) => collect($stats)->map(fn (array $stat) => Arr::only($stat, ['label', 'value', 'hint']))->all() === [
+        ['label' => 'Total reads', 'value' => 49, 'hint' => 'Across every post'],
+        ['label' => 'Published', 'value' => 2, 'hint' => '1 draft · 1 archived'],
+        ['label' => 'Subscribers', 'value' => 2, 'hint' => '+3 in 30 days'],
+        ['label' => 'Messages', 'value' => 2, 'hint' => '+1 in 30 days'],
+    ]);
+});
+
+it('lists only published posts as top posts, most read first', function () {
+    $user = User::factory()->create();
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 5]);
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 50]);
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value, 'hit_count' => 20]);
+    Blog::factory()->create(['status' => BlogStatus::DRAFTED->value, 'hit_count' => 999]);
+
+    $component = Livewire::actingAs($user)->test(Dashboard::class);
+
+    $component->assertViewHas('topPosts', fn ($posts) => $posts->pluck('hit_count')->all() === [50, 20, 5]);
+});
+
+it('lists only drafts in the drafts to finish panel', function () {
+    $user = User::factory()->create();
+    $draft = Blog::factory()->create(['status' => BlogStatus::DRAFTED->value]);
+    Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value]);
+
+    $component = Livewire::actingAs($user)->test(Dashboard::class);
+
+    $component->assertViewHas('drafts', fn ($drafts) => $drafts->modelKeys() === [$draft->id]);
+});
+
+it('greets the user according to the time of day', function (string $time, string $greeting) {
+    $user = User::factory()->create(['name' => 'Ada Lovelace']);
+    $this->travelTo(now()->setTimeFromTimeString($time));
+
+    $component = Livewire::actingAs($user)->test(Dashboard::class);
+
+    $component->assertSeeHtml($greeting.', <span class="font-serif font-normal text-primary italic">Ada</span>');
+})->with([
+    'morning' => ['09:00', 'Good morning'],
+    'afternoon' => ['14:00', 'Good afternoon'],
+    'evening' => ['20:00', 'Good evening'],
+]);
