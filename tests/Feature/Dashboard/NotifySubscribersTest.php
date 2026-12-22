@@ -8,7 +8,9 @@ use App\Models\Blog;
 use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Queue\CallQueuedClosure;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 
 uses(RefreshDatabase::class);
 
@@ -90,4 +92,14 @@ it('emails subscribers only once when two publishes of the same post overlap', f
         ->and($secondRequest->notifySubscribers())->toBe(0);
 
     Mail::assertQueuedCount(2);
+});
+
+it('queues subscribers in batches of 100, each as its own job', function () {
+    Subscriber::factory()->count(248)->sequence(fn ($sequence) => ['email' => "reader{$sequence->index}@example.com"])->create();
+    Queue::fake();
+
+    $blog = Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value]);
+
+    expect($blog->notifySubscribers())->toBe(250);
+    Queue::assertPushed(CallQueuedClosure::class, 3);
 });

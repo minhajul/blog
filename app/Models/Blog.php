@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\BlogStatus;
 use App\Mail\NewPostPublished;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
@@ -68,8 +69,9 @@ final class Blog extends Model
      * Email every verified subscriber about this post, the first time it is published.
      *
      * The post is claimed with a single conditional update before anything is sent, so two overlapping
-     * publishes (a double click, two open tabs) can never both send it. The emails are queued from a
-     * single background job, keeping the publish request fast however many subscribers there are.
+     * publishes (a double click, two open tabs) can never both send it. Subscribers are then queued in
+     * batches of 100, each its own small job, so a failed or retried batch only affects those 100 people
+     * and the publish request stays fast however many subscribers there are.
      *
      * @return int How many subscribers will be emailed (0 when unpublished or already sent).
      */
@@ -79,22 +81,27 @@ final class Blog extends Model
             return 0;
         }
 
-        $subscribers = Subscriber::verified()->count();
+        $blogId = $this->id;
+        $emailed = 0;
 
-        if ($subscribers > 0) {
-            $blogId = $this->id;
+        Subscriber::verified()->select('id')->chunkById(100, function (Collection $batch) use ($blogId, &$emailed): void {
+            $subscriberIds = $batch->modelKeys();
 
-            dispatch(static fn () => Blog::find($blogId)?->queueNewPostEmails());
-        }
+            dispatch(static fn () => Blog::find($blogId)?->queueNewPostEmailsTo($subscriberIds));
 
-        return $subscribers;
+            $emailed += count($subscriberIds);
+        });
+
+        return $emailed;
     }
 
     /**
-     * Queue one email per verified subscriber. Runs on the queue, so the links are built from APP_URL,
-     * and each email carries plain values rather than models it would have to reload.
+     * Queue this post's email to one batch of subscribers. Runs on the queue, so the links are built from
+     * APP_URL, and each email carries plain values rather than models it would have to reload.
+     *
+     * @param  list<int>  $subscriberIds
      */
-    public function queueNewPostEmails(): void
+    public function queueNewPostEmailsTo(array $subscriberIds): void
     {
         if (! $this->isPublished()) {
             return;
@@ -108,7 +115,7 @@ final class Blog extends Model
             'bannerUrl' => $this->uploadedBannerUrl(),
         ];
 
-        Subscriber::verified()->select(['id', 'email'])->eachById(function (Subscriber $subscriber) use ($post): void {
+        Subscriber::verified()->whereKey($subscriberIds)->select(['id', 'email'])->each(function (Subscriber $subscriber) use ($post): void {
             Mail::to($subscriber->email)->queue(new NewPostPublished(...$post, unsubscribeUrl: $subscriber->unsubscribeUrl()));
         });
     }
