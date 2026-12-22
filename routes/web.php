@@ -7,6 +7,7 @@ use App\Http\Controllers\Dashboard\BlogController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\UnsubscribeController;
 use App\Livewire\ContactUs;
 use App\Livewire\Dashboard\BlogList;
 use App\Livewire\Dashboard\ContactList;
@@ -29,6 +30,11 @@ Route::get('/contact', ContactUs::class)->name('contact');
 Route::get('/verify/subscription/{email}', [HomeController::class, 'verify'])
     ->middleware('signed')
     ->name('subscription.verify');
+
+Route::middleware('signed')->group(function () {
+    Route::get('/unsubscribe/{subscriber}', [UnsubscribeController::class, 'show'])->name('subscription.unsubscribe');
+    Route::post('/unsubscribe/{subscriber}', [UnsubscribeController::class, 'destroy']);
+});
 
 Route::group(['middleware' => 'auth', 'prefix' => 'dashboard'], function () {
     Route::get('/', Dashboard::class)->name('dashboard');
