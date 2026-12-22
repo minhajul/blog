@@ -7,6 +7,7 @@ use App\Http\Controllers\Dashboard\BlogController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\UnsubscribeController;
 use App\Livewire\ContactUs;
 use App\Livewire\Dashboard\BlogList;
 use App\Livewire\Dashboard\ContactList;
@@ -16,6 +17,7 @@ use App\Livewire\Dashboard\ProjectManager;
 use App\Livewire\Dashboard\Settings;
 use App\Livewire\Dashboard\Subscribers;
 use App\Livewire\Home;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', Home::class)->name('home');
@@ -29,6 +31,12 @@ Route::get('/contact', ContactUs::class)->name('contact');
 Route::get('/verify/subscription/{email}', [HomeController::class, 'verify'])
     ->middleware('signed')
     ->name('subscription.verify');
+
+// Mail clients post one-click unsubscribes (RFC 8058) without a CSRF token; the signature protects the link instead.
+Route::match(['get', 'post'], '/unsubscribe/{subscriber}', UnsubscribeController::class)
+    ->middleware('signed')
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->name('subscription.unsubscribe');
 
 Route::group(['middleware' => 'auth', 'prefix' => 'dashboard'], function () {
     Route::get('/', Dashboard::class)->name('dashboard');

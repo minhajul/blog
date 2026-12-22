@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 final class BlogController extends Controller
@@ -28,7 +29,7 @@ final class BlogController extends Controller
             'banner_path' => $request->hasFile('banner') ? $this->storeImage($request->file('banner')) : null,
         ]);
 
-        session()->flash('toast', $blog->isPublished() ? 'Post published.' : 'Draft saved.');
+        session()->flash('toast', $blog->isPublished() ? $this->publishedMessage($blog->notifySubscribers()) : 'Draft saved.');
 
         return redirect()->route('dashboard.blogs.edit', $blog);
     }
@@ -50,7 +51,7 @@ final class BlogController extends Controller
         session()->flash('toast', match (true) {
             ! $blog->isPublished() => 'Draft saved.',
             $wasPublished => 'Changes saved.',
-            default => 'Post published.',
+            default => $this->publishedMessage($blog->notifySubscribers()),
         });
 
         return redirect()->back();
@@ -66,6 +67,16 @@ final class BlogController extends Controller
         return response()->json([
             'url' => Storage::disk('public')->url($path),
         ], 201);
+    }
+
+    /**
+     * The confirmation shown after publishing, mentioning how many subscribers were emailed.
+     */
+    private function publishedMessage(int $emailedSubscribers): string
+    {
+        return $emailedSubscribers > 0
+            ? 'Post published and emailed to '.Str::plural('subscriber', $emailedSubscribers, prependCount: true).'.'
+            : 'Post published.';
     }
 
     /**

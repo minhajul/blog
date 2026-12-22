@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 final class Subscriber extends Model
 {
@@ -55,6 +57,23 @@ final class Subscriber extends Model
     public function sendConfirmation(): void
     {
         Mail::to($this->email)->queue(new SubscriberConfirmation($this));
+    }
+
+    /**
+     * The signed, non-expiring link that lets this subscriber unsubscribe.
+     */
+    public function unsubscribeUrl(): string
+    {
+        return URL::signedRoute('subscription.unsubscribe', ['subscriber' => $this->id, 'check' => $this->unsubscribeCheck()]);
+    }
+
+    /**
+     * Ties an unsubscribe link to this subscriber's email, so an old link can never remove
+     * someone who later ends up with the same id.
+     */
+    public function unsubscribeCheck(): string
+    {
+        return mb_substr(hash('sha256', Str::lower($this->email)), 0, 16);
     }
 
     public function markAsVerified()

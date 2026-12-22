@@ -4,7 +4,7 @@
 
 @php
     $isPublished = $blog?->isPublished() ?? false;
-    $currentCover = $blog?->banner_path ? $blog->bannerUrl() : null;
+    $currentCover = $blog?->uploadedBannerUrl();
     $readingTime = $blog?->reading_time;
 @endphp
 
@@ -122,6 +122,7 @@
                     'Reading time' => $readingTime.' min',
                     'Created' => $blog->created_at->format('M d, Y'),
                     'Last saved' => $blog->updated_at->diffForHumans(),
+                    ...($blog->subscribers_notified_at ? [] : ['Subscriber email' => 'Sent when published']),
                 ] as $label => $value)
                     <div class="flex items-center justify-between gap-3 px-4 py-3">
                         <dt class="text-ink-muted">{{ $label }}</dt>

@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\BlogStatus;
+use App\Mail\NewPostPublished;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * @property int $reading_time
+ * @property \Illuminate\Support\Carbon|null $subscribers_notified_at
  * @property string $excerpt
  */
 final class Blog extends Model
@@ -50,13 +54,70 @@ final class Blog extends Model
      */
     public function bannerUrl(): string
     {
-        $banner = $this->banner_path;
+        return $this->uploadedBannerUrl() ?? 'https://picsum.photos/seed/picsum/450/250';
+    }
 
-        if (! empty($banner)) {
-            return Storage::disk('public')->url($banner);
+    /**
+     * Get the public URL of the uploaded banner, or null when the post has none.
+     */
+    public function uploadedBannerUrl(): ?string
+    {
+        return $this->banner_path ? Storage::disk('public')->url($this->banner_path) : null;
+    }
+
+    /**
+     * Email every verified subscriber about this post, the first time it is published.
+     *
+     * The post is claimed with a single conditional update before anything is sent, so two overlapping
+     * publishes (a double click, two open tabs) can never both send it. Subscribers are then queued in
+     * batches of 100, each its own small job, so a failed or retried batch only affects those 100 people
+     * and the publish request stays fast however many subscribers there are.
+     *
+     * @return int How many subscribers will be emailed (0 when unpublished or already sent).
+     */
+    public function notifySubscribers(): int
+    {
+        if (! $this->isPublished() || ! $this->claimSubscriberNotification()) {
+            return 0;
         }
 
-        return 'https://picsum.photos/seed/picsum/450/250';
+        $blogId = $this->id;
+        $emailed = 0;
+
+        Subscriber::verified()->select('id')->chunkById(100, function (Collection $batch) use ($blogId, &$emailed): void {
+            $subscriberIds = $batch->modelKeys();
+
+            dispatch(static fn () => Blog::find($blogId)?->queueNewPostEmailsTo($subscriberIds));
+
+            $emailed += count($subscriberIds);
+        });
+
+        return $emailed;
+    }
+
+    /**
+     * Queue this post's email to one batch of subscribers. Runs on the queue, so the links are built from
+     * APP_URL, and each email carries plain values rather than models it would have to reload.
+     *
+     * @param  list<int>  $subscriberIds
+     */
+    public function queueNewPostEmailsTo(array $subscriberIds): void
+    {
+        if (! $this->isPublished()) {
+            return;
+        }
+
+        $post = [
+            'title' => $this->title,
+            'excerpt' => $this->excerpt,
+            'readingTime' => $this->reading_time,
+            'postUrl' => route('blog.show', $this),
+            'bannerUrl' => $this->uploadedBannerUrl(),
+        ];
+
+        Subscriber::verified()->whereKey($subscriberIds)->select(['id', 'email'])->each(function (Subscriber $subscriber) use ($post): void {
+            Mail::to($subscriber->email)->queue(new NewPostPublished(...$post, unsubscribeUrl: $subscriber->unsubscribeUrl()));
+        });
     }
 
     public function isPublished(): bool
@@ -116,6 +177,7 @@ final class Blog extends Model
         return [
             'status' => BlogStatus::class,
             'reading_time' => 'integer',
+            'subscribers_notified_at' => 'datetime',
         ];
     }
 
@@ -130,5 +192,24 @@ final class Blog extends Model
         $spacedHtml = (string) preg_replace('~<(?:br|/(?:p|div|h[1-6]|li|blockquote|pre|figure|figcaption|tr|td|th))\b[^>]*>~i', '$0 ', (string) $details);
 
         return Str::squish(html_entity_decode(strip_tags($spacedHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+
+    /**
+     * Mark the post as sent to subscribers, unless another request already has.
+     */
+    private function claimSubscriberNotification(): bool
+    {
+        $notifiedAt = now();
+
+        $claimed = self::query()
+            ->whereKey($this->getKey())
+            ->whereNull('subscribers_notified_at')
+            ->update(['subscribers_notified_at' => $notifiedAt]) === 1;
+
+        if ($claimed) {
+            $this->forceFill(['subscribers_notified_at' => $notifiedAt])->syncOriginalAttribute('subscribers_notified_at');
+        }
+
+        return $claimed;
     }
 }
