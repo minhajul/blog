@@ -13,7 +13,7 @@
         "laravel-vite-plugin": "^3.2.1",
         "tailwindcss": "^4.3.5",
         "trix": "^2.1.21",
-        "vite": "^8.4.4"
+        "vite": "^8.4.5"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.9.5",
