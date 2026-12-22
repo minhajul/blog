@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Models\Subscriber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\URL;
 
 uses(RefreshDatabase::class);
 
@@ -52,11 +51,11 @@ it('rejects an unsigned or tampered unsubscribe link', function (string $method)
         ->and($victim->fresh())->not->toBeNull();
 })->with(['GET', 'POST']);
 
-it('builds a signed link that does not expire', function () {
+it('keeps working long after the email was sent', function () {
     $subscriber = Subscriber::factory()->create();
+    $url = $subscriber->unsubscribeUrl();
 
-    expect($subscriber->unsubscribeUrl())
-        ->toStartWith(route('subscription.unsubscribe', ['subscriber' => $subscriber->id]).'?signature=')
-        ->not->toContain('expires=')
-        ->and(URL::hasValidSignature(request()->create($subscriber->unsubscribeUrl())))->toBeTrue();
+    $this->travel(5)->years();
+
+    $this->get($url)->assertOk()->assertSee('Unsubscribe?');
 });

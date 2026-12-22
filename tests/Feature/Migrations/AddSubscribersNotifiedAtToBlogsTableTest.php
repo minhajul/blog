@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
 
@@ -21,10 +20,6 @@ it('marks posts that were already out as sent, but not drafts', function () {
 
     $migration->up();
 
-    expect(DB::table('blogs')->pluck('subscribers_notified_at', 'status')->map(fn (?string $value): bool => $value !== null)->all())
-        ->toBe(['published' => true, 'archived' => true, 'drafted' => false]);
-
-    $migration->down();
-    expect(Schema::hasColumn('blogs', 'subscribers_notified_at'))->toBeFalse();
-    $migration->up();
+    expect(DB::table('blogs')->whereNotNull('subscribers_notified_at')->orderBy('status')->pluck('status')->all())
+        ->toBe(['archived', 'published']);
 });

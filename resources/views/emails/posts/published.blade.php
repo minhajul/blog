@@ -3,11 +3,11 @@
 ![]({{ $bannerUrl }})
 
 @endif
-# {{ $blog->title }}
+# {{ $title }}
 
-*{{ $blog->reading_time }} min read*
+*{{ $readingTime }} min read*
 
-{{ $blog->excerpt }}
+{{ $excerpt }}
 
 <x-mail::button :url="$postUrl">
 Read the post

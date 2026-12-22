@@ -13,8 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up'
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Mail clients post one-click unsubscribes without a CSRF token; the signed URL protects them.
-        $middleware->preventRequestForgery(except: ['unsubscribe/*']);
+        $middleware->preventRequestForgery();
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

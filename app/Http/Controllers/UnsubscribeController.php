@@ -5,30 +5,24 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Subscriber;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Unsubscribing from the signed link in newsletter emails.
+ * The signed unsubscribe link in newsletter emails: GET asks for confirmation, POST unsubscribes.
  *
- * The same signed URL serves the confirmation page (GET) and the unsubscribe
- * itself (POST), so mail clients can also use it for one-click unsubscribe
- * (RFC 8058). The signature, not a CSRF token, protects the POST.
+ * Reusing the link after unsubscribing shows the "unsubscribed" page rather than an error.
  */
 final class UnsubscribeController extends Controller
 {
-    public function show(string $subscriber): View
+    public function __invoke(Request $request, string $subscriber): View
     {
+        if ($request->isMethod('post')) {
+            Subscriber::whereKey($subscriber)->delete();
+        }
+
         return view('frontend.unsubscribe', [
             'subscriber' => Subscriber::find($subscriber),
-        ]);
-    }
-
-    public function destroy(string $subscriber): View
-    {
-        Subscriber::whereKey($subscriber)->delete();
-
-        return view('frontend.unsubscribe', [
-            'subscriber' => null,
         ]);
     }
 }

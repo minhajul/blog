@@ -35,8 +35,9 @@ it('emails every verified subscriber when a new post is published', function () 
     Mail::assertQueuedCount(2);
     foreach ($this->verified as $subscriber) {
         Mail::assertQueued(NewPostPublished::class, fn (NewPostPublished $mail) => $mail->hasTo($subscriber->email)
-            && $mail->subscriber->is($subscriber)
-            && $mail->blog->title === 'A brand new post');
+            && $mail->unsubscribeUrl === $subscriber->unsubscribeUrl()
+            && $mail->title === 'A brand new post'
+            && $mail->postUrl === route('blog.show', Blog::sole()));
     }
     expect(Blog::sole()->subscribers_notified_at)->not->toBeNull();
 });

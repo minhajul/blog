@@ -7,7 +7,6 @@ namespace App\Models;
 use App\Enums\BlogStatus;
 use App\Mail\NewPostPublished;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
@@ -54,21 +53,24 @@ final class Blog extends Model
      */
     public function bannerUrl(): string
     {
-        $banner = $this->banner_path;
-
-        if (! empty($banner)) {
-            return Storage::disk('public')->url($banner);
-        }
-
-        return 'https://picsum.photos/seed/picsum/450/250';
+        return $this->uploadedBannerUrl() ?? 'https://picsum.photos/seed/picsum/450/250';
     }
 
     /**
-     * Queue an email about this post to every verified subscriber, the first time it is published.
+     * Get the public URL of the uploaded banner, or null when the post has none.
+     */
+    public function uploadedBannerUrl(): ?string
+    {
+        return $this->banner_path ? Storage::disk('public')->url($this->banner_path) : null;
+    }
+
+    /**
+     * Email every verified subscriber about this post, the first time it is published.
      *
-     * The post is marked as sent before the emails are queued, so a second save can never send them twice.
+     * The post is marked as sent first, so a second save can never send it twice. The emails are
+     * queued from a single background job, keeping the publish request fast however many subscribers there are.
      *
-     * @return int How many subscribers were emailed (0 when unpublished or already sent).
+     * @return int How many subscribers will be emailed (0 when unpublished or already sent).
      */
     public function notifySubscribers(): int
     {
@@ -78,16 +80,38 @@ final class Blog extends Model
 
         $this->forceFill(['subscribers_notified_at' => now()])->save();
 
-        $emailed = 0;
+        $subscribers = Subscriber::verified()->count();
 
-        Subscriber::verified()->chunkById(100, function (Collection $subscribers) use (&$emailed): void {
-            foreach ($subscribers as $subscriber) {
-                Mail::to($subscriber->email)->queue(new NewPostPublished($this, $subscriber));
-                $emailed++;
-            }
+        if ($subscribers > 0) {
+            $blogId = $this->id;
+
+            dispatch(static fn () => Blog::find($blogId)?->queueNewPostEmails());
+        }
+
+        return $subscribers;
+    }
+
+    /**
+     * Queue one email per verified subscriber. Runs on the queue, so the links are built from APP_URL,
+     * and each email carries plain values rather than models it would have to reload.
+     */
+    public function queueNewPostEmails(): void
+    {
+        if (! $this->isPublished()) {
+            return;
+        }
+
+        $post = [
+            'title' => $this->title,
+            'excerpt' => $this->excerpt,
+            'readingTime' => $this->reading_time,
+            'postUrl' => route('blog.show', $this),
+            'bannerUrl' => $this->uploadedBannerUrl(),
+        ];
+
+        Subscriber::verified()->select(['id', 'email'])->eachById(function (Subscriber $subscriber) use ($post): void {
+            Mail::to($subscriber->email)->queue(new NewPostPublished(...$post, unsubscribeUrl: $subscriber->unsubscribeUrl()));
         });
-
-        return $emailed;
     }
 
     public function isPublished(): bool

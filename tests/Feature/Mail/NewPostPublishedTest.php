@@ -2,38 +2,38 @@
 
 declare(strict_types=1);
 
-use App\Enums\BlogStatus;
 use App\Mail\NewPostPublished;
-use App\Models\Blog;
-use App\Models\Subscriber;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+function newPostMail(?string $bannerUrl = null): NewPostPublished
+{
+    return new NewPostPublished(
+        title: 'Shipping calm software',
+        excerpt: 'Calm software respects attention.',
+        readingTime: 4,
+        postUrl: 'https://blog.test/details/shipping-calm-software',
+        bannerUrl: $bannerUrl,
+        unsubscribeUrl: 'https://blog.test/unsubscribe/7?signature=abc',
+    );
+}
 
 it('links to the post and to the subscriber’s own unsubscribe page', function () {
-    $blog = Blog::factory()->create([
-        'title' => 'Shipping calm software',
-        'status' => BlogStatus::PUBLISHED->value,
-        'details' => '<p>Calm software respects attention.</p>',
-    ]);
-    $subscriber = Subscriber::factory()->create();
-
-    $mail = new NewPostPublished($blog, $subscriber);
-
-    $mail->assertHasSubject('New post: Shipping calm software')
+    newPostMail()
+        ->assertHasSubject('New post: Shipping calm software')
         ->assertSeeInText('Calm software respects attention.')
-        ->assertSeeInHtml(route('blog.show', $blog), false)
-        ->assertSeeInHtml(e($subscriber->unsubscribeUrl()), false);
+        ->assertSeeInText('4 min read')
+        ->assertSeeInHtml('https://blog.test/details/shipping-calm-software', false)
+        ->assertSeeInHtml('https://blog.test/unsubscribe/7?signature=abc', false)
+        ->assertDontSeeInHtml('<img', false);
+});
+
+it('shows the banner when the post has one', function () {
+    newPostMail('https://blog.test/storage/blog/banner.png')
+        ->assertSeeInHtml('src="https://blog.test/storage/blog/banner.png"', false);
 });
 
 it('offers one-click unsubscribe through the List-Unsubscribe headers', function () {
-    $blog = Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value]);
-    $subscriber = Subscriber::factory()->create();
-
-    $headers = (new NewPostPublished($blog, $subscriber))->headers()->text;
-
-    expect($headers)->toBe([
-        'List-Unsubscribe' => '<'.$subscriber->unsubscribeUrl().'>',
+    expect(newPostMail()->headers()->text)->toBe([
+        'List-Unsubscribe' => '<https://blog.test/unsubscribe/7?signature=abc>',
         'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
     ]);
 });
