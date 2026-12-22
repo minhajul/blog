@@ -59,3 +59,17 @@ it('keeps working long after the email was sent', function () {
 
     $this->get($url)->assertOk()->assertSee('Unsubscribe?');
 });
+
+it('never removes someone who later got the same id', function (string $method) {
+    $original = Subscriber::factory()->create(['email' => 'first@example.com']);
+    $oldLink = $original->unsubscribeUrl();
+    $original->delete();
+    $newcomer = Subscriber::factory()->create(['id' => $original->id, 'email' => 'second@example.com']);
+
+    $this->call($method, $oldLink)
+        ->assertOk()
+        ->assertSee('You’re unsubscribed')
+        ->assertDontSee('second@example.com');
+
+    expect($newcomer->fresh())->not->toBeNull();
+})->with(['GET', 'POST']);
