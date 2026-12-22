@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\BlogStatus;
+use App\Mail\NewPostPublished;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * @property int $reading_time
+ * @property \Illuminate\Support\Carbon|null $subscribers_notified_at
  * @property string $excerpt
  */
 final class Blog extends Model
@@ -57,6 +61,33 @@ final class Blog extends Model
         }
 
         return 'https://picsum.photos/seed/picsum/450/250';
+    }
+
+    /**
+     * Queue an email about this post to every verified subscriber, the first time it is published.
+     *
+     * The post is marked as sent before the emails are queued, so a second save can never send them twice.
+     *
+     * @return int How many subscribers were emailed (0 when unpublished or already sent).
+     */
+    public function notifySubscribers(): int
+    {
+        if (! $this->isPublished() || $this->subscribers_notified_at !== null) {
+            return 0;
+        }
+
+        $this->forceFill(['subscribers_notified_at' => now()])->save();
+
+        $emailed = 0;
+
+        Subscriber::verified()->chunkById(100, function (Collection $subscribers) use (&$emailed): void {
+            foreach ($subscribers as $subscriber) {
+                Mail::to($subscriber->email)->queue(new NewPostPublished($this, $subscriber));
+                $emailed++;
+            }
+        });
+
+        return $emailed;
     }
 
     public function isPublished(): bool
@@ -116,6 +147,7 @@ final class Blog extends Model
         return [
             'status' => BlogStatus::class,
             'reading_time' => 'integer',
+            'subscribers_notified_at' => 'datetime',
         ];
     }
 

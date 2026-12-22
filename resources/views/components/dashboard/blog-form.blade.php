@@ -122,6 +122,7 @@
                     'Reading time' => $readingTime.' min',
                     'Created' => $blog->created_at->format('M d, Y'),
                     'Last saved' => $blog->updated_at->diffForHumans(),
+                    'Emailed to subscribers' => $blog->subscribers_notified_at?->format('M d, Y') ?? ($isPublished ? '—' : 'When first published'),
                 ] as $label => $value)
                     <div class="flex items-center justify-between gap-3 px-4 py-3">
                         <dt class="text-ink-muted">{{ $label }}</dt>
