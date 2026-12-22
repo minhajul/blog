@@ -80,3 +80,14 @@ it('just publishes when there are no verified subscribers', function () {
 
     Mail::assertNothingQueued();
 });
+
+it('emails subscribers only once when two publishes of the same post overlap', function () {
+    $blog = Blog::factory()->create(['status' => BlogStatus::PUBLISHED->value]);
+    $firstRequest = Blog::findOrFail($blog->id);
+    $secondRequest = Blog::findOrFail($blog->id);
+
+    expect($firstRequest->notifySubscribers())->toBe(2)
+        ->and($secondRequest->notifySubscribers())->toBe(0);
+
+    Mail::assertQueuedCount(2);
+});
