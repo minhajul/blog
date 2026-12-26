@@ -63,6 +63,14 @@ describe('Blog Model', function () {
         expect($blog->fresh()->excerpt)->toBe('Intro Fish & chips and more text End');
     });
 
+    it('leaves the file name and size of editor images out of the excerpt', function () {
+        $blog = Blog::factory()->create([
+            'details' => '<div><figure><img src="/1.png"><figcaption class="attachment__caption"><span class="attachment__name">Screenshot 1.png</span> <span class="attachment__size">45.3 KB</span></figcaption></figure>Hello</div>',
+        ]);
+
+        expect($blog->fresh()->excerpt)->toBe('Hello');
+    });
+
     it('limits the excerpt to 200 characters', function () {
         $blog = Blog::factory()->create(['details' => '<p>'.str_repeat('a', 300).'</p>']);
 

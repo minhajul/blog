@@ -41,3 +41,9 @@ it('leaves unpublished posts out', function (BlogStatus $status) {
     'drafted' => BlogStatus::DRAFTED,
     'archived' => BlogStatus::ARCHIVED,
 ]);
+
+it('skips a published post that has no slug', function () {
+    Blog::factory()->create(['title' => '👋', 'status' => BlogStatus::PUBLISHED->value]);
+
+    $this->get(route('sitemap'))->assertOk();
+});

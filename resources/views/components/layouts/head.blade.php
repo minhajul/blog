@@ -3,6 +3,7 @@
     'description' => null,
     'image' => null,
     'type' => 'website',
+    'url' => url()->current(),
 ])
 
 @php
@@ -16,7 +17,7 @@
 <meta name="twitter:site" content="@minahjcse">
 <meta name="description" content="{{ $description }}">
 <meta property="og:site_name" content="{{ config('app.name') }}">
-<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:url" content="{{ $url }}">
 <meta property="og:type" content="{{ $type }}">
 <meta property="og:title" content="{{ $title ?: $tagline }}">
 <meta property="og:description" content="{{ $description }}">
