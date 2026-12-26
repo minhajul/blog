@@ -54,3 +54,10 @@ it('returns 200 and renders with user present', function () {
         ->assertOk()
         ->assertViewHasAll(['user', 'skills']);
 });
+
+it('renders without a bio or portrait when there is no user', function () {
+    $this->get(route('about'))
+        ->assertOk()
+        ->assertSee('Hello, I am Minhaj')
+        ->assertDontSee('Portrait of');
+});

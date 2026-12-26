@@ -7,6 +7,7 @@ use App\Http\Controllers\Dashboard\BlogController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\UnsubscribeController;
 use App\Livewire\ContactUs;
 use App\Livewire\Dashboard\BlogList;
@@ -27,6 +28,8 @@ Route::get('/projects', ProjectController::class)->name('projects');
 Route::get('/experiences', ExperienceController::class)->name('experiences');
 
 Route::get('/contact', ContactUs::class)->name('contact');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('/verify/subscription/{email}', [HomeController::class, 'verify'])
     ->middleware('signed')

@@ -1,4 +1,4 @@
-<x-layouts.app :title="$blog->title">
+<x-layouts.app :title="$blog->title" :description="$blog->excerpt" :image="$blog->uploadedBannerUrl()" type="article">
     <div
         x-data="{
             progress: 0,

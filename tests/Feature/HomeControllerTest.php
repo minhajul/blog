@@ -7,6 +7,7 @@ use App\Models\Blog;
 use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
 uses(RefreshDatabase::class);
@@ -35,6 +36,33 @@ it('reading a published blog does not change its updated_at', function () {
         ->assertOk();
 
     expect($blog->fresh()->updated_at->equalTo($originalUpdatedAt))->toBeTrue();
+});
+
+it('describes a post in its sharing tags', function () {
+    $blog = Blog::factory()->create([
+        'title' => 'Queues & "workers"',
+        'details' => '<p>How queues work.</p>',
+        'banner_path' => 'blog/queues.png',
+        'status' => BlogStatus::PUBLISHED->value,
+    ]);
+
+    $this->get(route('blog.show', $blog))
+        ->assertOk()
+        ->assertSee('<meta name="description" content="How queues work.">', false)
+        ->assertSee('<meta property="og:url" content="'.url('/details/queues-workers').'">', false)
+        ->assertSee('<meta property="og:type" content="article">', false)
+        ->assertSee('<meta property="og:title" content="Queues &amp; &quot;workers&quot;">', false)
+        ->assertSee('<meta property="og:description" content="How queues work.">', false)
+        ->assertSee('<meta property="og:image" content="'.Storage::disk('public')->url('blog/queues.png').'">', false);
+});
+
+it('falls back to the default description and image for a post without text or a banner', function () {
+    $blog = Blog::factory()->create(['details' => '<img src="/diagram.png">', 'status' => BlogStatus::PUBLISHED->value]);
+
+    $this->get(route('blog.show', $blog))
+        ->assertOk()
+        ->assertSee('<meta property="og:description" content="Notes on full-stack engineering', false)
+        ->assertSee('<meta property="og:image" content="'.asset('images/social-preview.jpg').'">', false);
 });
 
 it('guest cannot read an unpublished blog', function (BlogStatus $status) {
