@@ -18,6 +18,13 @@ describe('Blog Model', function () {
         expect($blog->slug)->toBe('my-first-blog-post');
     });
 
+    it('falls back to a generic slug for titles without letters or digits', function () {
+        $blogs = Blog::factory()->count(2)->create(['title' => '👋🎉', 'status' => 'published']);
+
+        expect($blogs->pluck('slug')->all())->toBe(['post', 'post-2']);
+        $this->get(route('home'))->assertOk()->assertSee(route('blog.show', $blogs->first()));
+    });
+
     it('appends numeric suffix when slug already exists', function () {
         Blog::factory()->create([
             'title' => 'Duplicate Blog',

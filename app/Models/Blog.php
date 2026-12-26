@@ -145,7 +145,8 @@ final class Blog extends Model
         parent::boot();
 
         self::creating(function (Blog $blog): void {
-            $slug = Str::slug($blog->title);
+            // Titles made only of emoji or symbols slug to an empty string, which has no URL.
+            $slug = Str::slug($blog->title) ?: 'post';
 
             if (Blog::whereSlug($slug)->exists()) {
                 $original = $slug;
