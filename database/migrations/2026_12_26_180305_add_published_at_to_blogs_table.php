@@ -13,8 +13,9 @@ return new class extends Migration
      * Run the migrations.
      *
      * The real publish date of existing posts was never stored. The closest record is subscribers_notified_at,
-     * which is set the first time a post is published (and equals created_at for posts that were already out when
-     * that column was added). Published posts without it keep their creation date; other posts stay undated.
+     * which is set the first time a post is published. It equals created_at for posts that were published or archived
+     * when that column was added, so archived posts are treated as having been out before, as they were then.
+     * Published posts without it keep their creation date; drafts and archived posts without it stay undated.
      */
     public function up(): void
     {
@@ -24,13 +25,9 @@ return new class extends Migration
         });
 
         DB::table('blogs')
-            ->whereNotNull('subscribers_notified_at')
-            ->update(['published_at' => DB::raw('subscribers_notified_at')]);
-
-        DB::table('blogs')
             ->where('status', 'published')
-            ->whereNull('published_at')
-            ->update(['published_at' => DB::raw('created_at')]);
+            ->orWhereNotNull('subscribers_notified_at')
+            ->update(['published_at' => DB::raw('COALESCE(subscribers_notified_at, created_at)')]);
     }
 
     /**

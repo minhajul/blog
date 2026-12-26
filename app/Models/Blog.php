@@ -10,15 +10,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * @property int $reading_time
- * @property \Illuminate\Support\Carbon|null $subscribers_notified_at
- * @property \Illuminate\Support\Carbon|null $published_at When the post was first published; kept if it is unpublished and published again.
+ * @property Carbon|null $subscribers_notified_at
+ * @property Carbon|null $published_at When the post was first published; kept if it is unpublished and published again.
  * @property string $excerpt
+ * @property Carbon $created_at
  */
 final class Blog extends Model
 {
@@ -64,6 +66,14 @@ final class Blog extends Model
     public function uploadedBannerUrl(): ?string
     {
         return $this->banner_path ? Storage::disk('public')->url($this->banner_path) : null;
+    }
+
+    /**
+     * The date shown on the post: when it was first published, or created if it has no publish date (such as a draft preview).
+     */
+    public function displayDate(): Carbon
+    {
+        return $this->published_at ?? $this->created_at;
     }
 
     /**

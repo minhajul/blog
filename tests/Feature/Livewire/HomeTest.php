@@ -70,6 +70,15 @@ describe('Home Blog Filtering', function () {
             ->assertDontSee('Jan 05, 2026');
     });
 
+    test('falls back to the creation date of a published blog that has no publish date', function () {
+        $blog = Blog::factory()->create(['status' => 'published', 'created_at' => '2026-01-05 10:00:00']);
+        Blog::query()->whereKey($blog->id)->update(['published_at' => null]);
+
+        Livewire::test(Home::class)
+            ->assertOk()
+            ->assertSee('Jan 05, 2026');
+    });
+
     test('breaks publish date ties by the newest id first', function () {
         $publishedAt = now()->subDay();
         Blog::factory()->create(['title' => 'First Inserted', 'status' => 'published', 'published_at' => $publishedAt]);

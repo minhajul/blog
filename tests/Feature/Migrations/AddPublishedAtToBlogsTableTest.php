@@ -20,6 +20,7 @@ it('dates existing posts by when subscribers were notified, then by creation for
         'unpublished-again' => ['drafted', $notified],
         'never-published' => ['drafted', null],
         'archived-draft' => ['archived', null],
+        'archived-before-newsletter' => ['archived', $created],
     ] as $slug => [$status, $notifiedAt]) {
         DB::table('blogs')->insert([
             'title' => $slug, 'slug' => $slug, 'status' => $status, 'details' => '<p>Body</p>',
@@ -35,5 +36,6 @@ it('dates existing posts by when subscribers were notified, then by creation for
         'unpublished-again' => $notified,
         'never-published' => null,
         'archived-draft' => null,
+        'archived-before-newsletter' => $created,
     ]);
 });
