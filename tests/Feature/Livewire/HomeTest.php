@@ -120,6 +120,26 @@ describe('Home Blog Filtering', function () {
             ->assertDontSee('Unrelated Title');
     });
 
+    test('finds a matching post when the search starts from a later page', function () {
+        Blog::factory()->count(13)->create(['status' => 'published']);
+        Blog::factory()->create(['title' => 'Zanzibar travel notes', 'status' => 'published']);
+
+        Livewire::test(Home::class)
+            ->call('gotoPage', 2)
+            ->set('keywords', 'zanzibar')
+            ->assertSet('paginators.page', 1)
+            ->assertSee('Zanzibar travel notes');
+    });
+
+    test('shows the last page of results when the requested page is past the end', function () {
+        Blog::factory()->create(['title' => 'Zanzibar travel notes', 'status' => 'published']);
+
+        Livewire::test(Home::class)
+            ->set('keywords', 'zanzibar')
+            ->call('gotoPage', 2)
+            ->assertSee('Zanzibar travel notes');
+    });
+
     test('keywords filter matches against title and details', function () {
         Blog::factory()->create(['title' => 'Laravel tutorial', 'status' => 'published']);
         Blog::factory()->create([
