@@ -14,7 +14,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@minahjcse">
+<meta name="twitter:site" content="@minhajcse">
 <meta name="description" content="{{ $description }}">
 <meta property="og:site_name" content="{{ config('app.name') }}">
 <meta property="og:url" content="{{ $url }}">
