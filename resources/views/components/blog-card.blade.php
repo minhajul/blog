@@ -26,7 +26,7 @@
             @if($featured)
                 <span class="rounded-full bg-primary-soft px-2 py-0.5 font-medium text-primary-ink">Latest</span>
             @endif
-            <time datetime="{{ $blog->created_at->toDateString() }}">{{ $blog->created_at->format('M d, Y') }}</time>
+            <time datetime="{{ $blog->published_at->toDateString() }}">{{ $blog->published_at->format('M d, Y') }}</time>
             <span aria-hidden="true">·</span>
             <span>{{ $blog->reading_time }} min read</span>
         </div>

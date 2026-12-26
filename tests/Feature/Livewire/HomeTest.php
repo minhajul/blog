@@ -50,28 +50,30 @@ describe('Home Blog Filtering', function () {
         expect(Blog::published()->count())->toBe(0);
     });
 
-    test('lists published blogs newest first by creation date', function () {
+    test('lists published blogs newest first by publish date and shows that date', function () {
         Blog::factory()->create([
-            'title' => 'Older Post Edited Today',
+            'title' => 'Old Draft Published Recently',
             'status' => 'published',
-            'created_at' => now()->subDays(7),
-            'updated_at' => now(),
+            'created_at' => '2026-01-05 10:00:00',
+            'published_at' => '2026-03-20 10:00:00',
         ]);
         Blog::factory()->create([
-            'title' => 'Newer Post',
+            'title' => 'Newer Draft Published Earlier',
             'status' => 'published',
-            'created_at' => now()->subDay(),
-            'updated_at' => now()->subDay(),
+            'created_at' => '2026-02-10 10:00:00',
+            'published_at' => '2026-02-11 10:00:00',
         ]);
 
         Livewire::test(Home::class)
-            ->assertSeeInOrder(['Newer Post', 'Older Post Edited Today']);
+            ->assertSeeInOrder(['Old Draft Published Recently', 'Newer Draft Published Earlier'])
+            ->assertSee('Mar 20, 2026')
+            ->assertDontSee('Jan 05, 2026');
     });
 
-    test('breaks creation date ties by the newest id first', function () {
-        $createdAt = now()->subDay();
-        Blog::factory()->create(['title' => 'First Inserted', 'status' => 'published', 'created_at' => $createdAt]);
-        Blog::factory()->create(['title' => 'Second Inserted', 'status' => 'published', 'created_at' => $createdAt]);
+    test('breaks publish date ties by the newest id first', function () {
+        $publishedAt = now()->subDay();
+        Blog::factory()->create(['title' => 'First Inserted', 'status' => 'published', 'published_at' => $publishedAt]);
+        Blog::factory()->create(['title' => 'Second Inserted', 'status' => 'published', 'published_at' => $publishedAt]);
 
         Livewire::test(Home::class)
             ->assertSeeInOrder(['Second Inserted', 'First Inserted']);

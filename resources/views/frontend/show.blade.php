@@ -47,7 +47,9 @@
             <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-subtle">
                 <span class="inline-flex items-center gap-1.5">
                     <flux:icon.calendar-days variant="micro" />
-                    <time datetime="{{ $blog->created_at->toDateString() }}">{{ $blog->created_at->format('M d, Y') }}</time>
+                    {{-- Drafts being previewed have no publish date yet. --}}
+                    @php($displayDate = $blog->published_at ?? $blog->created_at)
+                    <time datetime="{{ $displayDate->toDateString() }}">{{ $displayDate->format('M d, Y') }}</time>
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                     <flux:icon.clock variant="micro" />

@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 /**
  * @property int $reading_time
  * @property \Illuminate\Support\Carbon|null $subscribers_notified_at
+ * @property \Illuminate\Support\Carbon|null $published_at When the post was first published; kept if it is unpublished and published again.
  * @property string $excerpt
  */
 final class Blog extends Model
@@ -160,6 +161,10 @@ final class Blog extends Model
         });
 
         self::saving(function (Blog $blog): void {
+            if ($blog->isPublished()) {
+                $blog->published_at ??= now();
+            }
+
             if ($blog->isDirty('details')) {
                 $text = self::plainText($blog->details);
 
@@ -178,6 +183,7 @@ final class Blog extends Model
             'status' => BlogStatus::class,
             'reading_time' => 'integer',
             'subscribers_notified_at' => 'datetime',
+            'published_at' => 'datetime',
         ];
     }
 
