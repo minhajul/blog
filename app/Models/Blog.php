@@ -145,7 +145,8 @@ final class Blog extends Model
         parent::boot();
 
         self::creating(function (Blog $blog): void {
-            $slug = Str::slug($blog->title);
+            // Titles made only of emoji or symbols slug to an empty string, which has no URL.
+            $slug = Str::slug($blog->title) ?: 'post';
 
             if (Blog::whereSlug($slug)->exists()) {
                 $original = $slug;
@@ -185,11 +186,13 @@ final class Blog extends Model
      * The post body as plain text, used for its reading time (200 words per minute) and excerpt.
      *
      * Tags are stripped, entities decoded and whitespace squished (non-breaking spaces included). A space is added
-     * after line breaks and closing block tags so words from adjacent paragraphs do not run together.
+     * after line breaks and closing block tags so words from adjacent paragraphs do not run together. Captions of
+     * editor images are left out: they default to the file name and size, and the post page hides them.
      */
     private static function plainText(?string $details): string
     {
-        $spacedHtml = (string) preg_replace('~<(?:br|/(?:p|div|h[1-6]|li|blockquote|pre|figure|figcaption|tr|td|th))\b[^>]*>~i', '$0 ', (string) $details);
+        $withoutCaptions = (string) preg_replace('~<figcaption\b[^>]*\battachment__caption\b.*?</figcaption>~is', ' ', (string) $details);
+        $spacedHtml = (string) preg_replace('~<(?:br|/(?:p|div|h[1-6]|li|blockquote|pre|figure|figcaption|tr|td|th))\b[^>]*>~i', '$0 ', $withoutCaptions);
 
         return Str::squish(html_entity_decode(strip_tags($spacedHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }

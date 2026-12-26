@@ -18,6 +18,13 @@ describe('Blog Model', function () {
         expect($blog->slug)->toBe('my-first-blog-post');
     });
 
+    it('falls back to a generic slug for titles without letters or digits', function () {
+        $blogs = Blog::factory()->count(2)->create(['title' => '👋🎉', 'status' => 'published']);
+
+        expect($blogs->pluck('slug')->all())->toBe(['post', 'post-2']);
+        $this->get(route('home'))->assertOk()->assertSee(route('blog.show', $blogs->first()));
+    });
+
     it('appends numeric suffix when slug already exists', function () {
         Blog::factory()->create([
             'title' => 'Duplicate Blog',
@@ -61,6 +68,14 @@ describe('Blog Model', function () {
         ]);
 
         expect($blog->fresh()->excerpt)->toBe('Intro Fish & chips and more text End');
+    });
+
+    it('leaves the file name and size of editor images out of the excerpt', function () {
+        $blog = Blog::factory()->create([
+            'details' => '<div><figure><img src="/1.png"><figcaption class="attachment__caption"><span class="attachment__name">Screenshot 1.png</span> <span class="attachment__size">45.3 KB</span></figcaption></figure>Hello</div>',
+        ]);
+
+        expect($blog->fresh()->excerpt)->toBe('Hello');
     });
 
     it('limits the excerpt to 200 characters', function () {

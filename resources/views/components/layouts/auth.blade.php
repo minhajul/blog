@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <x-layouts.head />
+    {{-- The current URL can hold a password reset token, so it stays out of the sharing tags. --}}
+    <x-layouts.head :url="route('home')" />
 
     @fluxAppearance
 </head>

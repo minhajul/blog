@@ -40,7 +40,8 @@ test('reset password screen can be rendered', function () {
 
     Notification::assertSentTo($user, ResetPasswordNotification::class, function ($notification) {
         $this->get('/reset-password/'.$notification->token)
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('<meta property="og:url" content="'.route('home').'">', false);
 
         return true;
     });
