@@ -19,6 +19,11 @@ final class Home extends Component
 
     public string $keywords = '';
 
+    public function updatedKeywords(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(): View
     {
         $blogs = $this->getFilteredBlogs();
