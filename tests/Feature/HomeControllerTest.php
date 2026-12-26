@@ -121,3 +121,16 @@ it('rejects a subscription link that is unsigned, tampered with or expired', fun
         return $url;
     },
 ]);
+
+it('shows the publish date of a post rather than its creation date', function () {
+    $blog = Blog::factory()->create([
+        'status' => 'published',
+        'created_at' => '2026-01-05 10:00:00',
+        'published_at' => '2026-03-20 10:00:00',
+    ]);
+
+    $this->get(route('blog.show', $blog))
+        ->assertOk()
+        ->assertSee('Mar 20, 2026')
+        ->assertDontSee('Jan 05, 2026');
+});

@@ -43,10 +43,10 @@ final class Home extends Component
         $keywords = $this->keywords;
 
         $query = Blog::query()
-            ->select(['id', 'title', 'slug', 'banner_path', 'excerpt', 'reading_time', 'created_at'])
+            ->select(['id', 'title', 'slug', 'banner_path', 'excerpt', 'reading_time', 'created_at', 'published_at'])
             ->when($keywords, fn (Builder $query): Builder => $query->whereLikes(['title', 'details'], $keywords))
             ->published()
-            ->orderByDesc('created_at')
+            ->orderByDesc('published_at')
             ->orderByDesc('id');
 
         $blogs = $query->paginate(12);

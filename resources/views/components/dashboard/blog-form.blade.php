@@ -121,6 +121,7 @@
                     'Reads' => number_format($blog->hit_count),
                     'Reading time' => $readingTime.' min',
                     'Created' => $blog->created_at->format('M d, Y'),
+                    ...($blog->published_at ? ['Published' => $blog->published_at->format('M d, Y')] : []),
                     'Last saved' => $blog->updated_at->diffForHumans(),
                     ...($blog->subscribers_notified_at ? [] : ['Subscriber email' => 'Sent when published']),
                 ] as $label => $value)

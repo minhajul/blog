@@ -118,6 +118,34 @@ describe('Blog Model', function () {
         expect($blog->bannerUrl())->toBe('https://picsum.photos/seed/picsum/450/250');
     });
 
+    it('has no publish date until it is published', function (string $status) {
+        $blog = Blog::factory()->create(['status' => $status]);
+
+        expect($blog->fresh()->published_at)->toBeNull();
+    })->with(['drafted', 'archived']);
+
+    it('is dated when a draft is published, not when it was created', function () {
+        $this->travelTo('2026-01-05 10:00:00');
+        $blog = Blog::factory()->create(['status' => 'drafted']);
+
+        $this->travelTo('2026-03-20 10:00:00');
+        $blog->update(['status' => 'published']);
+
+        expect($blog->fresh()->published_at->toDateTimeString())->toBe('2026-03-20 10:00:00');
+    });
+
+    it('keeps its first publish date when edited or published again', function () {
+        $this->travelTo('2026-01-05 10:00:00');
+        $blog = Blog::factory()->create(['status' => 'published']);
+
+        $this->travelTo('2026-03-20 10:00:00');
+        $blog->update(['title' => 'Edited']);
+        $blog->update(['status' => 'drafted']);
+        $blog->update(['status' => 'published']);
+
+        expect($blog->fresh()->published_at->toDateTimeString())->toBe('2026-01-05 10:00:00');
+    });
+
     it('marks blog as archived', function () {
         $blog = Blog::factory()->create([
             'status' => 'published',
