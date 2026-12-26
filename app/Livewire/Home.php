@@ -34,18 +34,25 @@ final class Home extends Component
     }
 
     /**
+     * Shows the last page when the requested one is past the end, which the browser's Back button can cause after a search.
+     *
      * @return LengthAwarePaginator<int, Blog>
      */
     private function getFilteredBlogs(): LengthAwarePaginator
     {
         $keywords = $this->keywords;
 
-        return Blog::query()
+        $query = Blog::query()
             ->select(['id', 'title', 'slug', 'banner_path', 'excerpt', 'reading_time', 'created_at'])
             ->when($keywords, fn (Builder $query): Builder => $query->whereLikes(['title', 'details'], $keywords))
             ->published()
             ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate(12);
+            ->orderByDesc('id');
+
+        $blogs = $query->paginate(12);
+
+        return $blogs->currentPage() > $blogs->lastPage()
+            ? $query->paginate(12, page: $blogs->lastPage(), total: $blogs->total())
+            : $blogs;
     }
 }
