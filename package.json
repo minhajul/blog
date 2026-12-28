@@ -7,13 +7,13 @@
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
-        "axios": "^1.22.0",
+        "axios": "^1.23.0",
         "concurrently": "^10.1.0",
         "jquery": "^3.8.0",
-        "laravel-vite-plugin": "^3.2.1",
+        "laravel-vite-plugin": "^3.2.2",
         "tailwindcss": "^4.3.5",
         "trix": "^2.1.21",
-        "vite": "^8.4.5"
+        "vite": "^8.4.6"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.9.5",
