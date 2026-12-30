@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\BlogStatus;
 use App\Mail\NewPostPublished;
+use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +25,7 @@ use Illuminate\Support\Str;
  */
 final class Blog extends Model
 {
-    use HasFactory;
+    use HasFactory, HasUniqueSlug;
 
     protected $fillable = [
         'title',
@@ -155,22 +156,6 @@ final class Blog extends Model
     {
         parent::boot();
 
-        self::creating(function (Blog $blog): void {
-            // Titles made only of emoji or symbols slug to an empty string, which has no URL.
-            $slug = Str::slug($blog->title) ?: 'post';
-
-            if (Blog::whereSlug($slug)->exists()) {
-                $original = $slug;
-                $count = 2;
-
-                while (Blog::whereSlug($slug)->exists()) {
-                    $slug = "$original-".$count++;
-                }
-            }
-
-            $blog->slug = $slug;
-        });
-
         self::saving(function (Blog $blog): void {
             if ($blog->isPublished()) {
                 $blog->published_at ??= now();
@@ -183,6 +168,14 @@ final class Blog extends Model
                 $blog->excerpt = Str::limit($text, 200);
             }
         });
+    }
+
+    /**
+     * Titles made only of emoji or symbols slug to an empty string, which has no URL.
+     */
+    protected function baseSlug(): string
+    {
+        return Str::slug($this->title) ?: 'post';
     }
 
     /**

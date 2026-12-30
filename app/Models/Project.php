@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUniqueSlug;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,7 @@ use Illuminate\Support\Str;
 final class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasUniqueSlug, SoftDeletes;
 
     protected $fillable = [
         'title',
@@ -38,26 +39,6 @@ final class Project extends Model
     public function host(): string
     {
         return Str::chopStart((string) parse_url((string) $this->url, PHP_URL_HOST), 'www.');
-    }
-
-    protected static function boot()
-    {
-        parent::boot();
-
-        self::creating(function ($table) {
-            $slug = Str::slug($table->title);
-
-            if (Project::whereSlug($slug)->exists()) {
-                $original = $slug;
-                $count = 2;
-
-                while (Project::whereSlug($slug)->exists()) {
-                    $slug = "$original-".$count++;
-                }
-            }
-
-            $table->slug = $slug;
-        });
     }
 
     // Accessor
