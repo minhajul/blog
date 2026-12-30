@@ -37,11 +37,7 @@
             @include('errors.success')
 
             <form wire:submit="submit" class="relative space-y-5">
-                {{-- Honeypot: hidden from people and assistive tech; bots that fill it are silently ignored. --}}
-                <div class="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">
-                    <label for="contact-website">Website</label>
-                    <input type="text" id="contact-website" name="website" wire:model="website" tabindex="-1" autocomplete="off">
-                </div>
+                <x-honeypot id="contact-leave-empty" />
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <flux:input

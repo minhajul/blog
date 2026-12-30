@@ -201,7 +201,7 @@ describe('ContactUs Component', function () {
             ->set('name', 'Bot')
             ->set('email', 'bot@example.com')
             ->set('message', 'Buy now')
-            ->set('website', 'https://spam.example')
+            ->set('leaveEmpty', 'https://spam.example')
             ->call('submit')
             ->assertHasNoErrors()
             ->assertRedirect(route('contact'));

@@ -90,7 +90,7 @@ it('rejects an invalid email', function (string $email, string $rule) {
 it('silently drops submissions that fill in the honeypot', function () {
     Livewire::test(Subscribe::class)
         ->set('email', 'bot@example.com')
-        ->set('website', 'https://spam.example')
+        ->set('leaveEmpty', 'https://spam.example')
         ->call('subscribe')
         ->assertHasNoErrors()
         ->assertSee('Check your inbox to confirm your subscription.');
