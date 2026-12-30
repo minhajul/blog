@@ -1,8 +1,4 @@
-@php($socialLinks = [
-    ['name' => 'LinkedIn', 'url' => '#'],
-    ['name' => 'GitHub', 'url' => '#'],
-    ['name' => 'Twitter', 'url' => '#'],
-])
+@php($socialLinks = array_filter(config('site.social_links')))
 
 <footer class="border-t border-line">
     <div class="border-b border-line">
@@ -20,15 +16,17 @@
         </div>
 
         <div class="flex flex-col gap-4 md:items-end">
-            <ul class="flex items-center gap-1">
-                @foreach($socialLinks as $link)
-                    <li>
-                        <a href="{{ $link['url'] }}" class="rounded-full px-3 py-1.5 text-sm text-ink-muted transition hover:bg-surface-raised hover:text-ink">
-                            {{ $link['name'] }}
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+            @if($socialLinks !== [])
+                <ul class="flex items-center gap-1">
+                    @foreach($socialLinks as $name => $url)
+                        <li>
+                            <a href="{{ $url }}" target="_blank" rel="noopener" class="rounded-full px-3 py-1.5 text-sm text-ink-muted transition hover:bg-surface-raised hover:text-ink">
+                                {{ $name }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
             <p class="font-mono text-xs text-ink-subtle md:px-3">
                 © {{ date('Y') }} {{ config('app.name') }}
             </p>
