@@ -40,6 +40,16 @@ describe('Project Model', function () {
         expect($project->slug)->toBe('same-title-4');
     });
 
+    it('keeps slugs within their 255-character column, suffix included', function () {
+        // Each "ß" becomes "ss", so this 200-character title would make a 400-character slug.
+        $projects = Project::factory()->count(2)->create(['title' => str_repeat('ß', 200)]);
+
+        expect($projects->pluck('slug')->all())->toBe([
+            str_repeat('s', 255),
+            str_repeat('s', 253).'-2',
+        ]);
+    });
+
     it('casts technologies attribute to array', function () {
         $project = Project::factory()->create([
             'technologies' => ['Laravel', 'Vue', 'Docker'],
