@@ -24,7 +24,7 @@ final class BlogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'min:2'],
+            'title' => ['required', 'string', 'min:2', 'max:255'],
             'banner' => ['nullable', 'image', 'max:1024'],
             'status' => ['required', new Enum(BlogStatus::class)],
             'details' => ['required', 'string'],

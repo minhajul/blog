@@ -13,13 +13,13 @@ use Livewire\Component;
 #[Layout('components.layouts.app', ['centered' => true])]
 final class ContactUs extends Component
 {
-    #[Validate('required|string')]
+    #[Validate('required|string|max:255')]
     public string $name = '';
 
-    #[Validate('required|email')]
+    #[Validate('required|string|max:255|email:strict')]
     public string $email = '';
 
-    #[Validate('required|string')]
+    #[Validate('required|string|max:5000')]
     public string $message = '';
 
     public function submit(): void

@@ -199,3 +199,29 @@ it('does not let guests upload editor images', function () {
     $response->assertRedirect(route('login'));
     expect(Storage::disk('public')->allFiles())->toBeEmpty();
 });
+
+it('rejects a title that is too long and keeps the written text', function () {
+    $post = [
+        'title' => str_repeat('a', 256),
+        'details' => '<p>Unsaved writing</p>',
+        'status' => BlogStatus::DRAFTED->value,
+    ];
+
+    $this->from(route('dashboard.blogs.create'))
+        ->post(route('dashboard.blogs.store'), $post)
+        ->assertRedirect(route('dashboard.blogs.create'))
+        ->assertSessionHasErrors(['title' => 'The title field must not be greater than 255 characters.'])
+        ->assertSessionHasInput('details', '<p>Unsaved writing</p>');
+
+    expect(Blog::count())->toBe(0);
+});
+
+it('accepts a title of exactly 255 characters', function () {
+    $this->post(route('dashboard.blogs.store'), [
+        'title' => str_repeat('a', 255),
+        'details' => '<p>Hello</p>',
+        'status' => BlogStatus::DRAFTED->value,
+    ])->assertSessionHasNoErrors();
+
+    expect(Blog::sole()->title)->toBe(str_repeat('a', 255));
+});

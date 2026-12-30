@@ -116,4 +116,21 @@ describe('ContactUs Component', function () {
             ->call('submit')
             ->assertSessionHas('success');
     });
+
+    test('rejects text that is too long', function (string $field, string $value, string $error) {
+        Livewire::test(ContactUs::class)
+            ->set('name', 'John Doe')
+            ->set('email', 'john@example.com')
+            ->set('message', 'Test message')
+            ->set($field, $value)
+            ->call('submit')
+            ->assertHasErrors([$field => 'max'])
+            ->assertSee($error);
+
+        expect(Contact::count())->toBe(0);
+    })->with([
+        'name' => ['name', str_repeat('a', 256), 'The name field must not be greater than 255 characters.'],
+        'email' => ['email', 'jane@'.str_repeat(str_repeat('a', 60).'.', 5).'com', 'The email field must not be greater than 255 characters.'],
+        'message' => ['message', str_repeat('a', 5001), 'The message field must not be greater than 5000 characters.'],
+    ]);
 });
