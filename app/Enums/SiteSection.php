@@ -13,6 +13,14 @@ enum SiteSection: string
     case PROJECTS = 'projects';
     case SKILLS = 'skills';
 
+    /**
+     * @return list<string>
+     */
+    public static function values(): array
+    {
+        return array_column(self::cases(), 'value');
+    }
+
     public function label(): string
     {
         return match ($this) {
@@ -28,6 +36,18 @@ enum SiteSection: string
             self::EXPERIENCES => 'The Experience page and its menu link.',
             self::PROJECTS => 'The Projects page and its menu link.',
             self::SKILLS => 'The skills section on the About page.',
+        };
+    }
+
+    /**
+     * The public page this section controls, or null when it is only part of another page.
+     */
+    public function routeName(): ?string
+    {
+        return match ($this) {
+            self::EXPERIENCES => 'experiences',
+            self::PROJECTS => 'projects',
+            self::SKILLS => null,
         };
     }
 

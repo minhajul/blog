@@ -15,11 +15,7 @@ final class SitemapController extends Controller
      */
     public function __invoke(): Response
     {
-        $sectionVisibility = Setting::sectionVisibility();
-        $pages = array_values(array_filter(
-            ['home', 'about', 'experiences', 'projects', 'contact'],
-            fn (string $page): bool => $sectionVisibility[$page] ?? true,
-        ));
+        $pages = array_diff(['home', 'about', 'experiences', 'projects', 'contact'], Setting::hiddenRoutes());
         $blogs = Blog::published()->select(['slug', 'updated_at'])->orderBy('id')->get();
 
         return response()

@@ -25,10 +25,10 @@ final class SiteSections extends Component
 
     public function save(): void
     {
-        $sections = array_column(SiteSection::cases(), 'value');
+        $sections = implode(',', SiteSection::values());
 
         $validated = $this->validate([
-            'visibility' => ['required', 'array:'.implode(',', $sections), 'required_array_keys:'.implode(',', $sections)],
+            'visibility' => ['array:'.$sections, 'required_array_keys:'.$sections],
             'visibility.*' => ['boolean'],
         ]);
 

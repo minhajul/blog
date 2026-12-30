@@ -53,6 +53,23 @@ final class Setting extends Model
         return self::sectionVisibility()[$section->value];
     }
 
+    /**
+     * The names of the public routes that belong to hidden sections.
+     *
+     * @return list<string>
+     */
+    public static function hiddenRoutes(): array
+    {
+        $visibility = self::sectionVisibility();
+
+        return collect(SiteSection::cases())
+            ->reject(fn (SiteSection $section): bool => $visibility[$section->value])
+            ->map(fn (SiteSection $section): ?string => $section->routeName())
+            ->filter()
+            ->values()
+            ->all();
+    }
+
     public static function setSectionEnabled(SiteSection $section, bool $isEnabled): void
     {
         self::query()->updateOrCreate(['key' => $section->settingKey()], ['value' => $isEnabled]);

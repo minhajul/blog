@@ -49,7 +49,7 @@ final class AppServiceProvider extends ServiceProvider
     protected function configureViews(): void
     {
         View::composer('components.layouts.header', function (ViewInstance $view): void {
-            $view->with('sectionVisibility', Setting::sectionVisibility());
+            $view->with('hiddenRoutes', Setting::hiddenRoutes());
         });
     }
 
