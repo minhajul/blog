@@ -25,8 +25,7 @@ final class Setting extends Model
 
     /**
      * Whether each site section is shown, keyed by section. Sections are shown until they are
-     * switched off, and also when settings can't be read: every public page, including the error
-     * pages, needs this for its menu.
+     * switched off.
      *
      * @return array<string, bool>
      */
@@ -34,12 +33,9 @@ final class Setting extends Model
     {
         $sections = collect(SiteSection::cases());
 
-        $stored = rescue(
-            fn () => self::query()
-                ->whereIn('key', $sections->map->settingKey())
-                ->pluck('value', 'key'),
-            collect(),
-        );
+        $stored = self::query()
+            ->whereIn('key', $sections->map->settingKey())
+            ->pluck('value', 'key');
 
         return $sections
             ->mapWithKeys(fn (SiteSection $section): array => [
@@ -48,9 +44,23 @@ final class Setting extends Model
             ->all();
     }
 
+    /**
+     * The section visibility for public pages. Every section is shown when settings can't be read,
+     * because every public page, including the error pages, needs this for its menu.
+     *
+     * @return array<string, bool>
+     */
+    public static function publicSectionVisibility(): array
+    {
+        return rescue(
+            fn (): array => self::sectionVisibility(),
+            fn (): array => array_fill_keys(SiteSection::values(), true),
+        );
+    }
+
     public static function isSectionEnabled(SiteSection $section): bool
     {
-        return self::sectionVisibility()[$section->value];
+        return self::publicSectionVisibility()[$section->value];
     }
 
     /**
@@ -60,7 +70,7 @@ final class Setting extends Model
      */
     public static function hiddenRoutes(): array
     {
-        $visibility = self::sectionVisibility();
+        $visibility = self::publicSectionVisibility();
 
         return collect(SiteSection::cases())
             ->reject(fn (SiteSection $section): bool => $visibility[$section->value])

@@ -7,6 +7,7 @@ use App\Livewire\Dashboard\SiteSections;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -64,3 +65,9 @@ test('keeps a section hidden when it was switched off after the form loaded', fu
 
     expect(Setting::sectionVisibility())->toBe(['experiences' => true, 'projects' => false, 'skills' => false]);
 });
+
+test('fails instead of showing every switch on when settings cannot be read', function () {
+    Schema::drop('settings');
+
+    Livewire::test(SiteSections::class);
+})->throws(Exception::class, 'settings');
