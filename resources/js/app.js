@@ -1,5 +1,3 @@
-import "./bootstrap"
-
 /**
  * `$copy(text, label)` copies text to the clipboard and reports the result through the app's toast.
  */
