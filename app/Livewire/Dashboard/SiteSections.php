@@ -51,7 +51,7 @@ final class SiteSections extends Component
 
         $this->loadVisibility();
 
-        $this->dispatch('site-sections-updated', visibility: $this->visibility);
+        $this->dispatch('site-sections-updated', visibility: $this->visibility, savedAt: microtime(true));
         $this->dispatch('show-message', message: 'Site sections updated.', type: 'success');
     }
 

@@ -28,7 +28,7 @@ test('switches a section off and confirms with a toast', function () {
         ->set('visibility.projects', false)
         ->call('save')
         ->assertHasNoErrors()
-        ->assertDispatched('site-sections-updated', visibility: ['experiences' => true, 'projects' => false, 'skills' => true])
+        ->assertDispatched('site-sections-updated', fn (string $event, array $params): bool => $params['visibility'] === ['experiences' => true, 'projects' => false, 'skills' => true])
         ->assertDispatched('show-message', message: 'Site sections updated.', type: 'success');
 
     expect(Setting::sectionVisibility())->toBe(['experiences' => true, 'projects' => false, 'skills' => true]);
