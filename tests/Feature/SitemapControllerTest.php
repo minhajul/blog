@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Enums\BlogStatus;
+use App\Enums\SiteSection;
 use App\Models\Blog;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -41,3 +43,12 @@ it('leaves unpublished posts out', function (BlogStatus $status) {
     'drafted' => BlogStatus::DRAFTED,
     'archived' => BlogStatus::ARCHIVED,
 ]);
+
+it('leaves hidden sections out', function () {
+    Setting::factory()->hiddenSection(SiteSection::PROJECTS)->create();
+
+    $this->get(route('sitemap'))
+        ->assertOk()
+        ->assertDontSee(route('projects'))
+        ->assertSee(route('experiences'));
+});

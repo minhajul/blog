@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Enums\SiteSection;
 use App\Models\Experience;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -22,4 +24,11 @@ it('lists experiences as a timeline with their periods', function () {
             'Jan 2015 — Jan 2017',
             'Oldest role',
         ]);
+});
+
+it('returns 404 when the experiences section is hidden', function () {
+    Setting::factory()->hiddenSection(SiteSection::EXPERIENCES)->create();
+
+    $this->get(route('experiences'))
+        ->assertNotFound();
 });

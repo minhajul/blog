@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\SiteSection;
+use App\Livewire\Dashboard\SiteSections;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
+
+test('starts with the current visibility of each section', function () {
+    Setting::factory()->hiddenSection(SiteSection::SKILLS)->create();
+
+    Livewire::test(SiteSections::class)
+        ->assertSet('visibility', ['experiences' => true, 'projects' => true, 'skills' => false]);
+});
+
+test('switches a section off and confirms with a toast', function () {
+    Livewire::test(SiteSections::class)
+        ->set('visibility.projects', false)
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertDispatched('show-message', message: 'Site sections updated.', type: 'success');
+
+    expect(Setting::sectionVisibility())->toBe(['experiences' => true, 'projects' => false, 'skills' => true]);
+});
+
+test('switches a hidden section back on', function () {
+    Setting::factory()->hiddenSection(SiteSection::PROJECTS)->create();
+
+    Livewire::test(SiteSections::class)
+        ->set('visibility.projects', true)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Setting::isSectionEnabled(SiteSection::PROJECTS))->toBeTrue();
+});
+
+test('rejects unknown sections without saving', function () {
+    Livewire::test(SiteSections::class)
+        ->set('visibility.contact', false)
+        ->call('save')
+        ->assertHasErrors('visibility')
+        ->assertNotDispatched('show-message');
+
+    $this->assertDatabaseEmpty('settings');
+});

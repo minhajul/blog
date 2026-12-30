@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\SiteSection;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\View\View;
 
@@ -13,7 +15,7 @@ final class AboutController extends Controller
     {
         $user = User::first();
 
-        $skills = $this->getSkills();
+        $skills = Setting::isSectionEnabled(SiteSection::SKILLS) ? $this->getSkills() : [];
 
         return view('frontend.about', compact('user', 'skills'));
     }

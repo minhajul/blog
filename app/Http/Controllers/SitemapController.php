@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Blog;
+use App\Models\Setting;
 use Illuminate\Http\Response;
 
 final class SitemapController extends Controller
@@ -14,7 +15,11 @@ final class SitemapController extends Controller
      */
     public function __invoke(): Response
     {
-        $pages = ['home', 'about', 'experiences', 'projects', 'contact'];
+        $sectionVisibility = Setting::sectionVisibility();
+        $pages = array_values(array_filter(
+            ['home', 'about', 'experiences', 'projects', 'contact'],
+            fn (string $page): bool => $sectionVisibility[$page] ?? true,
+        ));
         $blogs = Blog::published()->select(['slug', 'updated_at'])->orderBy('id')->get();
 
         return response()

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Enums\SiteSection;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -36,7 +38,8 @@ it('displays skills sections', function () {
     User::factory()->create();
 
     $this->get(route('about'))
-        ->assertOk();
+        ->assertOk()
+        ->assertSeeText('Skills & expertise');
 });
 
 it('displays user bio', function () {
@@ -60,4 +63,13 @@ it('renders without a bio or portrait when there is no user', function () {
         ->assertOk()
         ->assertSee('Hello, I am Minhaj')
         ->assertDontSee('Portrait of');
+});
+
+it('hides only the skills when the skills section is hidden', function () {
+    Setting::factory()->hiddenSection(SiteSection::SKILLS)->create();
+
+    $this->get(route('about'))
+        ->assertOk()
+        ->assertSee('Hello, I am Minhaj')
+        ->assertDontSeeText('Skills & expertise');
 });
