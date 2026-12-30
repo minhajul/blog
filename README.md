@@ -17,7 +17,7 @@ A lightweight, open-source blogging platform built for personal use with Laravel
 | Layer    | Technology                                       |
 |----------|--------------------------------------------------|
 | Backend  | PHP, Laravel                                     |
-| Frontend | Livewire, Volt, Alpine.js, Tailwind CSS, Flux UI |
+| Frontend | Livewire, Alpine.js, Tailwind CSS, Flux UI       |
 | Database | MySQL                                            |
 | Testing  | Pest, PHPStan (Larastan)                         |
 | Tooling  | Vite, Bun, Laravel Pint, Laravel Sail            |

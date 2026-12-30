@@ -37,6 +37,16 @@ describe('Blog Model', function () {
         expect($blog->slug)->toBe('duplicate-blog-2');
     });
 
+    it('keeps slugs within their 255-character column, suffix included', function () {
+        // Each "ß" becomes "ss", so this 200-character title would make a 400-character slug.
+        $blogs = Blog::factory()->count(2)->create(['title' => str_repeat('ß', 200)]);
+
+        expect($blogs->pluck('slug')->all())->toBe([
+            str_repeat('s', 255),
+            str_repeat('s', 253).'-2',
+        ]);
+    });
+
     it('determines blog status correctly', function () {
         $published = Blog::factory()->make(['status' => 'published']);
         $drafted = Blog::factory()->make(['status' => 'drafted']);
