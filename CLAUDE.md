@@ -148,15 +148,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - You can use Alpine.js for client-side interactions instead of JavaScript frameworks.
 - Keep state server-side so the UI reflects it. Validate and authorize in actions as you would in HTTP requests.
 
-=== volt/core rules ===
-
-# Livewire Volt
-
-- Single-file Livewire components: PHP logic and Blade templates in one file.
-- Always check existing Volt components to determine functional vs class-based style.
-- IMPORTANT: Always use `search-docs` tool for version-specific Volt documentation and updated code examples.
-- IMPORTANT: Activate `volt-development` every time you're working with a Volt or single-file component-related task.
-
 === pint/core rules ===
 
 # Laravel Pint Code Formatter
