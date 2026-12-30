@@ -73,3 +73,34 @@ it('hides only the skills when the skills section is hidden', function () {
         ->assertSee('Hello, I am Minhaj')
         ->assertDontSeeText('Skills & expertise');
 });
+
+it('hides the CV button until it has a URL', function () {
+    config(['site.cv_url' => null]);
+
+    $this->get(route('about'))
+        ->assertOk()
+        ->assertDontSeeText('Download CV');
+});
+
+it('links the CV button to its URL', function () {
+    config(['site.cv_url' => 'https://example.com/cv.pdf']);
+
+    $this->get(route('about'))
+        ->assertOk()
+        ->assertSeeText('Download CV')
+        ->assertSee('href="https://example.com/cv.pdf"', false);
+});
+
+it('shows only the footer profile links that have a URL', function () {
+    config(['site.social_links' => [
+        'LinkedIn' => null,
+        'GitHub' => 'https://example.com/github-profile',
+        'Twitter' => '',
+    ]]);
+
+    $this->get(route('about'))
+        ->assertOk()
+        ->assertSee('href="https://example.com/github-profile"', false)
+        ->assertDontSeeText('LinkedIn')
+        ->assertDontSeeText('Twitter');
+});

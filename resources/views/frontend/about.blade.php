@@ -24,11 +24,13 @@
             @endif
 
             <div class="mt-8 flex flex-wrap items-center gap-3">
-                <a href="#" class="btn-primary">
-                    <flux:icon.arrow-down-tray variant="micro" />
-                    Download CV
-                </a>
-                <a href="{{ route('contact') }}" wire:navigate class="btn-secondary">
+                @if($cvUrl = config('site.cv_url'))
+                    <a href="{{ $cvUrl }}" target="_blank" rel="noopener" class="btn-primary">
+                        <flux:icon.arrow-down-tray variant="micro" />
+                        Download CV
+                    </a>
+                @endif
+                <a href="{{ route('contact') }}" wire:navigate class="{{ $cvUrl ? 'btn-secondary' : 'btn-primary' }}">
                     Get in touch
                     <flux:icon.arrow-right variant="micro" />
                 </a>
