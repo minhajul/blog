@@ -6,6 +6,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Contact Email
+    |--------------------------------------------------------------------------
+    |
+    | Messages from the contact form are emailed to this address. When it is
+    | not set, they go to the email address of the site owner's account.
+    |
+    */
+
+    'contact_email' => env('CONTACT_EMAIL'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Public Links
     |--------------------------------------------------------------------------
     |
