@@ -14,7 +14,8 @@ use Illuminate\Support\Str;
 /**
  * Tells the site owner about a new contact message. Replying to it writes to the sender.
  *
- * It carries plain values rather than the model, so it still arrives if the message is deleted first.
+ * It carries plain values rather than the model, so it still arrives if the message is deleted first. The dashboard
+ * link is made when the queue renders the email, from APP_URL, because the sender controls their own request's host.
  */
 final class ContactMessageReceived extends Mailable
 {
@@ -24,7 +25,7 @@ final class ContactMessageReceived extends Mailable
         public string $senderName,
         public string $senderEmail,
         public string $body,
-        public string $dashboardUrl,
+        public int $contactId,
     ) {}
 
     public function envelope(): Envelope
@@ -39,6 +40,7 @@ final class ContactMessageReceived extends Mailable
     {
         return new Content(
             markdown: 'emails.contact.received',
+            with: ['dashboardUrl' => route('contacts.index', ['selected' => $this->contactId])],
         );
     }
 }

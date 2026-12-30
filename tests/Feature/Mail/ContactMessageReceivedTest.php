@@ -10,7 +10,7 @@ function contactMessageReceived(string $senderName = 'Jane Doe', string $body = 
         senderName: $senderName,
         senderEmail: 'jane@example.com',
         body: $body,
-        dashboardUrl: 'https://blog.test/dashboard/contacts?selected=7',
+        contactId: 7,
     );
 }
 
@@ -19,7 +19,7 @@ it('shows the message and replies to its sender', function () {
         ->assertHasSubject('New message from Jane Doe')
         ->assertHasReplyTo('jane@example.com', 'Jane Doe')
         ->assertSeeInOrderInHtml(['Jane Doe', 'jane@example.com', 'First line', 'Second line'])
-        ->assertSeeInHtml('https://blog.test/dashboard/contacts?selected=7', false)
+        ->assertSeeInHtml(route('contacts.index', ['selected' => 7]), false)
         ->assertSeeInOrderInText(['Jane Doe', 'First line', 'Second line']);
 });
 
