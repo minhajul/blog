@@ -5,7 +5,7 @@
         ['name' => 'Experience', 'route' => 'experiences'],
         ['name' => 'Projects', 'route' => 'projects'],
         ['name' => 'Contact', 'route' => 'contact'],
-    ])->map(fn (array $item) => $item + [
+    ])->reject(fn (array $item): bool => in_array($item['route'], $hiddenRoutes, true))->map(fn (array $item) => $item + [
         'url' => route($item['route']),
         'isActive' => request()->routeIs(...($item['active'] ?? [$item['route']])),
     ]);

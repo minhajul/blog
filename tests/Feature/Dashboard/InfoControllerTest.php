@@ -6,6 +6,7 @@ use App\Enums\BlogStatus;
 use App\Livewire\Dashboard\Dashboard;
 use App\Livewire\Dashboard\Profile\Index as ProfileForm;
 use App\Livewire\Dashboard\Profile\Password as PasswordForm;
+use App\Livewire\Dashboard\SiteSections;
 use App\Models\Blog;
 use App\Models\Contact;
 use App\Models\Subscriber;
@@ -37,13 +38,14 @@ it('authenticated user can view the contact page', function () {
         ->assertOk();
 });
 
-it('shows the profile and password forms on the settings page', function () {
+it('shows the profile, site sections and password forms on the settings page', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->get(route('dashboard.settings'));
 
     $response->assertOk()
         ->assertSeeLivewire(ProfileForm::class)
+        ->assertSeeLivewire(SiteSections::class)
         ->assertSeeLivewire(PasswordForm::class);
 });
 

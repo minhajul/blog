@@ -49,45 +49,47 @@
         @endif
     </section>
 
-    <section class="border-t border-line pt-16">
-        <div class="max-w-2xl">
-            <p class="eyebrow">
-                Toolbox
-            </p>
-            <h2 class="mt-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-                Skills &amp; expertise
-            </h2>
-            <p class="mt-3 text-base text-ink-muted">
-                Technologies and tools I use to bring ideas to life.
-            </p>
-        </div>
-
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach($skills as $skill)
-                <div class="card p-5">
-                    <div class="flex items-start gap-3.5">
-                        <div class="icon-tile">
-                            <flux:icon :icon="$skill['icon']" variant="mini" />
-                        </div>
-                        <div>
-                            <h3 class="font-semibold text-ink">{{ $skill['title'] }}</h3>
-                            <p class="mt-0.5 text-sm text-ink-muted">{{ $skill['description'] }}</p>
-                        </div>
-                    </div>
-
-                    <ul class="mt-5 flex flex-wrap gap-1.5">
-                        @foreach($skill['technologies'] as $technology)
-                            <li class="chip">{{ $technology }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endforeach
-
-            <div class="flex flex-col justify-center rounded-2xl border border-dashed border-line-strong p-5">
-                <flux:icon.light-bulb class="text-ink-subtle" />
-                <p class="mt-3 font-serif text-xl italic text-ink">Always learning.</p>
-                <p class="mt-1 text-sm text-ink-muted">Exploring new technologies, one side project at a time.</p>
+    @if($skills !== [])
+        <section class="border-t border-line pt-16">
+            <div class="max-w-2xl">
+                <p class="eyebrow">
+                    Toolbox
+                </p>
+                <h2 class="mt-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+                    Skills &amp; expertise
+                </h2>
+                <p class="mt-3 text-base text-ink-muted">
+                    Technologies and tools I use to bring ideas to life.
+                </p>
             </div>
-        </div>
-    </section>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($skills as $skill)
+                    <div class="card p-5">
+                        <div class="flex items-start gap-3.5">
+                            <div class="icon-tile">
+                                <flux:icon :icon="$skill['icon']" variant="mini" />
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-ink">{{ $skill['title'] }}</h3>
+                                <p class="mt-0.5 text-sm text-ink-muted">{{ $skill['description'] }}</p>
+                            </div>
+                        </div>
+
+                        <ul class="mt-5 flex flex-wrap gap-1.5">
+                            @foreach($skill['technologies'] as $technology)
+                                <li class="chip">{{ $technology }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+
+                <div class="flex flex-col justify-center rounded-2xl border border-dashed border-line-strong p-5">
+                    <flux:icon.light-bulb class="text-ink-subtle" />
+                    <p class="mt-3 font-serif text-xl italic text-ink">Always learning.</p>
+                    <p class="mt-1 text-sm text-ink-muted">Exploring new technologies, one side project at a time.</p>
+                </div>
+            </div>
+        </section>
+    @endif
 </x-layouts.app>

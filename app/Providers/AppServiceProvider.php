@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\Setting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View as ViewInstance;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +34,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->configureCommands();
         $this->configureMacros();
+        $this->configureViews();
 
         if (config('app.debug')) {
             RequestException::dontTruncate();
@@ -40,6 +44,13 @@ final class AppServiceProvider extends ServiceProvider
     protected function configureCommands(): void
     {
         DB::prohibitDestructiveCommands($this->app->isProduction());
+    }
+
+    protected function configureViews(): void
+    {
+        View::composer('components.layouts.header', function (ViewInstance $view): void {
+            $view->with('hiddenRoutes', Setting::hiddenRoutes());
+        });
     }
 
     protected function configureMacros(): void
