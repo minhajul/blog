@@ -11,4 +11,18 @@ document.addEventListener('alpine:init', () => {
         () => toast(`${label} copied.`, 'success'),
         () => toast(`Could not copy the ${label.toLowerCase()}.`, 'error'),
     ))
+
+    /**
+     * Shows a dashboard menu item only while its site section is on. The last save of the section switches wins over
+     * older HTML: the page it was saved from, and pages restored by the Back and Forward buttons.
+     */
+    const lastSave = window.Alpine.reactive({ savedAt: 0, visibility: {} })
+
+    window.addEventListener('site-sections-updated', ({ detail }) => Object.assign(lastSave, detail))
+
+    window.Alpine.data('menuSection', (section, isVisible, renderedAt) => ({
+        get isVisible() {
+            return lastSave.savedAt > renderedAt ? lastSave.visibility[section] : isVisible
+        },
+    }))
 })

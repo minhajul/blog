@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * The parts of the public site that can be switched on or off from the dashboard.
+ * The parts of the site that can be switched on or off from the dashboard settings.
  */
 enum SiteSection: string
 {

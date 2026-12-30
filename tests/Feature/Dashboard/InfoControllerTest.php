@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Enums\BlogStatus;
+use App\Enums\SiteSection;
 use App\Livewire\Dashboard\Dashboard;
 use App\Livewire\Dashboard\Profile\Index as ProfileForm;
 use App\Livewire\Dashboard\Profile\Password as PasswordForm;
 use App\Livewire\Dashboard\SiteSections;
 use App\Models\Blog;
 use App\Models\Contact;
+use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -128,4 +130,18 @@ it('greets the user according to the time of day', function (string $time, strin
     'morning' => ['09:00', 'Good morning'],
     'afternoon' => ['14:00', 'Good afternoon'],
     'evening' => ['20:00', 'Good evening'],
+]);
+
+it('hides only the switched-off section in the dashboard menu', function (SiteSection $hidden, SiteSection $visible) {
+    Setting::factory()->hiddenSection($hidden)->create();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSeeHtml('data-section="'.$hidden->value.'" style="display: none;"')
+        ->assertSeeHtml('data-section="'.$visible->value.'"')
+        ->assertDontSeeHtml('data-section="'.$visible->value.'" style="display: none;"');
+})->with([
+    'experiences' => [SiteSection::EXPERIENCES, SiteSection::PROJECTS],
+    'projects' => [SiteSection::PROJECTS, SiteSection::EXPERIENCES],
 ]);

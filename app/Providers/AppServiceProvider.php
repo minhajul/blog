@@ -51,6 +51,10 @@ final class AppServiceProvider extends ServiceProvider
         View::composer('components.layouts.header', function (ViewInstance $view): void {
             $view->with('hiddenRoutes', Setting::hiddenRoutes());
         });
+
+        View::composer('components.layouts.dashboard', function (ViewInstance $view): void {
+            $view->with('sectionVisibility', Setting::publicSectionVisibility());
+        });
     }
 
     protected function configureMacros(): void
