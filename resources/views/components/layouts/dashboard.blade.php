@@ -41,6 +41,11 @@
     $user = auth()->user();
 @endphp
 
+{{-- The rich text editor is only used in the dashboard, so visitors never download it. --}}
+@push('styles')
+    @vite(['resources/css/editor.css', 'resources/js/editor.js'])
+@endpush
+
 <x-layouts.document :title="$title ? $title.' · Dashboard' : 'Dashboard'" class="min-h-dvh bg-canvas">
     <flux:sidebar
         sticky

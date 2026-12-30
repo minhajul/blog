@@ -9,6 +9,9 @@
 {{-- Rendered in the layout's top bar, outside the form, so each button targets it by id. --}}
 @if($isPublished)
     <flux:button :href="route('blog.show', $blog)" target="_blank" variant="ghost" size="sm" icon="arrow-up-right" class="max-md:hidden">View</flux:button>
+@elseif($blog)
+    {{-- The form cancels the click while it has unsaved changes, because the preview shows the saved post. --}}
+    <flux:button x-data :href="route('blog.show', $blog)" target="_blank" variant="ghost" size="sm" icon="eye" class="max-md:hidden" x-on:click="$dispatch('open-preview', { click: $event })">Preview</flux:button>
 @endif
 
 @if($blog)

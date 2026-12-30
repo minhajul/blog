@@ -1,5 +1,3 @@
-@import "trix/dist/trix.css";
-
 @import 'tailwindcss';
 
 @import '../../vendor/livewire/flux/dist/flux.css';
@@ -303,71 +301,6 @@ select:focus[data-flux-control] {
     --article-font-size: var(--text-sm);
     --article-line-height: var(--leading-relaxed);
     --article-flow: calc(var(--spacing) * 2.5);
-}
-
-/* Trix rich text editor (dashboard) */
-/* Wrap the button groups onto another row in narrow spaces (modals, phones) instead of clipping them. */
-trix-toolbar .trix-button-row {
-    @apply flex-wrap gap-y-2;
-}
-
-trix-toolbar .trix-button-group {
-    @apply rounded-lg border-line bg-surface;
-}
-
-trix-toolbar .trix-button {
-    @apply border-line;
-}
-
-trix-toolbar .trix-button.trix-active {
-    @apply bg-primary-soft;
-}
-
-.dark trix-toolbar .trix-button--icon::before {
-    filter: invert(1);
-    opacity: 0.7;
-}
-
-.dark trix-toolbar .trix-dialog {
-    @apply border-line bg-surface text-ink shadow-card-hover;
-}
-
-trix-editor {
-    @apply min-h-56 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-ink shadow-card transition;
-
-    &:focus {
-        @apply border-accent ring-2 ring-accent/40 outline-hidden;
-    }
-}
-
-/* Distraction-free variant used by the blog create/edit form */
-.blog-editor trix-toolbar {
-    /* Floats just below the editor's 3.5rem top bar while scrolling. */
-    @apply sticky top-16 z-[5] -mx-2 mb-8 rounded-xl border border-line bg-surface/90 px-2 py-1 shadow-card backdrop-blur-md;
-
-    & .trix-button-row {
-        @apply flex-nowrap gap-x-2;
-    }
-
-    & .trix-button-group {
-        @apply mb-0 border-0 bg-transparent;
-    }
-
-    & .trix-button {
-        @apply rounded-md border-0;
-    }
-}
-
-.blog-editor trix-editor {
-    @apply min-h-[50vh] rounded-none border-0 bg-transparent p-0 shadow-none;
-
-    &:focus {
-        @apply border-0 ring-0;
-    }
-
-    &:empty:not(:focus)::before {
-        @apply text-ink-subtle/60;
-    }
 }
 
 @layer utilities {

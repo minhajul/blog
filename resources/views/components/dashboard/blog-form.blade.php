@@ -17,6 +17,38 @@
         cover: @js($currentCover),
         coverName: null,
         dragging: false,
+        isSubmitting: false,
+        savedDetails: null,
+        init() {
+            this.savedDetails = this.$refs.details.dataset.saved;
+
+            // Depending on load order, the editor can be ready before or after this runs.
+            if (this.$refs.editor.editor) this.rememberSavedDetails();
+        },
+        rememberSavedDetails() {
+            // The editor tidies the HTML it loads, so compare later edits with the tidied version of what was saved.
+            if (this.$refs.editor.defaultValue === this.$refs.details.dataset.saved) {
+                this.savedDetails = this.$refs.details.value;
+            }
+        },
+        withoutImageSizes(html) {
+            // The editor adds missing image sizes once the images load, which is not an edit.
+            return html.replace(/,?&amp;quot;(?:width|height)&amp;quot;:\d+| (?:width|height)=\x22\d+\x22/g, '');
+        },
+        hasUnsavedChanges() {
+            return this.coverName !== null
+                || this.$refs.title.value !== this.$refs.title.dataset.saved
+                || this.withoutImageSizes(this.$refs.details.value) !== this.withoutImageSizes(this.savedDetails);
+        },
+        warnBeforeLeaving(event) {
+            if (! this.isSubmitting && this.hasUnsavedChanges()) event.preventDefault();
+            this.isSubmitting = false;
+        },
+        openPreview(click) {
+            if (! this.hasUnsavedChanges()) return;
+            click.preventDefault();
+            this.$dispatch('show-message', { message: 'Save your draft first to preview your latest changes.', type: 'warning' });
+        },
         chooseCover(files) {
             if (! files.length) return;
             this.releasePreview();
@@ -34,6 +66,12 @@
             if (this.cover?.startsWith('blob:')) URL.revokeObjectURL(this.cover);
         },
     }"
+    x-on:submit="isSubmitting = true"
+    x-on:trix-initialize="rememberSavedDetails()"
+    x-on:beforeunload.window="warnBeforeLeaving($event)"
+    {{-- Leave with a full page load, so the browser shows its own unsaved changes warning for sidebar links too. --}}
+    x-on:livewire:navigate.document="$event.preventDefault(); window.location.assign($event.detail.url)"
+    x-on:open-preview.window="openPreview($event.detail.click)"
 >
     @csrf
     @if($blog)
@@ -81,8 +119,10 @@
 
         <label for="title" class="sr-only">Title</label>
         <textarea
+            x-ref="title"
             id="title"
             name="title"
+            data-saved="{{ $blog?->title }}"
             rows="1"
             required
             placeholder="Title"
@@ -97,7 +137,7 @@
         @endif
 
         <div class="blog-editor mt-8">
-            <input id="details" type="hidden" name="details" value="{{ old('details', $blog?->details) }}">
+            <input x-ref="details" id="details" type="hidden" name="details" data-saved="{{ $blog?->details }}" value="{{ old('details', $blog?->details) }}">
             <trix-editor x-ref="editor" input="details" class="article-content" placeholder="Tell your story…"></trix-editor>
         </div>
     </div>
@@ -136,9 +176,11 @@
                 <p class="label-mono">Link</p>
                 <div class="mt-2 flex items-center gap-2">
                     <code class="min-w-0 grow truncate rounded-lg bg-surface-raised px-2.5 py-2 font-mono text-xs text-ink-muted">{{ route('blog.show', $blog, absolute: false) }}</code>
+                    {{-- The top bar's View and Preview buttons are hidden on small screens. --}}
                     @if($isPublished)
-                        {{-- The top bar's View button is hidden on small screens. --}}
                         <flux:button :href="route('blog.show', $blog)" target="_blank" size="sm" icon="arrow-up-right" aria-label="Open post" class="md:hidden" />
+                    @else
+                        <flux:button :href="route('blog.show', $blog)" target="_blank" size="sm" icon="eye" aria-label="Preview post" class="md:hidden" x-on:click="$dispatch('open-preview', { click: $event })" />
                     @endif
                 </div>
             </div>

@@ -13,15 +13,15 @@ final class HomeController extends Controller
 {
     /**
      * Show a post. Only published posts are public; signed-in users may preview
-     * unpublished ones. Only published views are counted, and counting a view
-     * leaves the post's updated_at alone.
+     * unpublished ones. Only visitors' views are counted, not those of signed-in
+     * users, and counting a view leaves the post's updated_at alone.
      */
     public function show(Blog $blog): View
     {
-        if ($blog->isPublished()) {
+        if (auth()->guest()) {
+            abort_unless($blog->isPublished(), 404);
+
             Blog::withoutTimestamps(fn (): int => $blog->increment('hit_count'));
-        } else {
-            abort_unless(auth()->check(), 404);
         }
 
         return view('frontend.show', compact('blog'));

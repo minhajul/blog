@@ -153,6 +153,25 @@ it('offers status-appropriate actions on the edit page', function (string $statu
     'archived post' => [BlogStatus::ARCHIVED->value, 'Save draft', 'Publish'],
 ]);
 
+it('links to the post from the edit page, as a preview until it is published', function (string $status, string $link) {
+    $blog = Blog::factory()->create(['status' => $status]);
+
+    $response = $this->get(route('dashboard.blogs.edit', $blog));
+
+    $response->assertOk()
+        ->assertSeeHtmlInOrder(['href="'.route('blog.show', $blog).'"', $link.'</', 'Post details']);
+})->with([
+    'published post' => [BlogStatus::PUBLISHED->value, 'View'],
+    'drafted post' => [BlogStatus::DRAFTED->value, 'Preview'],
+    'archived post' => [BlogStatus::ARCHIVED->value, 'Preview'],
+]);
+
+it('does not offer a preview before a new post is saved', function () {
+    $this->get(route('dashboard.blogs.create'))
+        ->assertOk()
+        ->assertDontSeeText('Preview');
+});
+
 it('shows the saved message as a toast after creating a post', function () {
     $response = $this->followingRedirects()->post(route('dashboard.blogs.store'), [
         'title' => 'A fresh post',
