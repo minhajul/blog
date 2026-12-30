@@ -49,8 +49,6 @@ trait HasUniqueSlug
      */
     private function fitSlug(string $slug, string $suffix = ''): string
     {
-        $maxLength = 255 - mb_strlen($suffix);
-
-        return (mb_strlen($slug) > $maxLength ? mb_rtrim(mb_substr($slug, 0, $maxLength), '-') : $slug).$suffix;
+        return mb_rtrim(mb_substr($slug, 0, 255 - mb_strlen($suffix)), '-').$suffix;
     }
 }
