@@ -92,6 +92,8 @@
 
                                     @if($isPublishedTab)
                                         <flux:menu.item icon="arrow-up-right" :href="route('blog.show', $blog)" target="_blank">View post</flux:menu.item>
+                                    @else
+                                        <flux:menu.item icon="eye" :href="route('blog.show', $blog)" target="_blank">Preview</flux:menu.item>
                                     @endif
 
                                     @unless($isArchivedTab)
