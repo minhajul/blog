@@ -34,7 +34,7 @@ final class Contact extends Model
             senderName: $this->name,
             senderEmail: $this->email,
             body: $this->message,
-            dashboardUrl: route('contacts.index', ['selected' => $this->id]),
+            contactId: $this->id,
         ));
     }
 }

@@ -10,11 +10,7 @@
     </div>
 
     <form wire:submit="subscribe" class="relative w-full md:justify-self-end md:max-w-md" novalidate>
-        {{-- Honeypot: hidden from people and assistive tech; bots that fill it are silently ignored. --}}
-        <div class="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">
-            <label for="subscribe-website">Website</label>
-            <input type="text" id="subscribe-website" name="website" wire:model="website" tabindex="-1" autocomplete="off">
-        </div>
+        <x-honeypot id="subscribe-leave-empty" />
 
         <flux:field>
             <flux:label class="sr-only">Email address</flux:label>

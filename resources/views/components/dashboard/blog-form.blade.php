@@ -47,6 +47,8 @@
         openPreview(click) {
             if (! this.hasUnsavedChanges()) return;
             click.preventDefault();
+            // On small screens the button is in this flyout, which would cover the message.
+            this.$dispatch('modal-close', { name: 'post-details' });
             this.$dispatch('show-message', { message: 'Save your draft first to preview your latest changes.', type: 'warning' });
         },
         chooseCover(files) {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\ProtectsAgainstSpam;
 use App\Models\Subscriber;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -19,22 +19,9 @@ use Throwable;
  */
 final class Subscribe extends Component
 {
-    /**
-     * Accepted submissions allowed per IP address within the decay window.
-     */
-    public const int MAX_ATTEMPTS_PER_IP = 5;
-
-    /**
-     * How long, in seconds, the per-IP attempt count is kept.
-     */
-    public const int ATTEMPT_DECAY_SECONDS = 3600;
+    use ProtectsAgainstSpam;
 
     public string $email = '';
-
-    /**
-     * Honeypot: hidden from people, so only bots fill it in.
-     */
-    public string $website = '';
 
     public bool $isSubscribed = false;
 
@@ -42,7 +29,7 @@ final class Subscribe extends Component
     {
         $this->isSubscribed = false;
 
-        if ($this->website !== '') {
+        if ($this->isFilledInByBot()) {
             $this->succeed();
 
             return;
@@ -54,13 +41,7 @@ final class Subscribe extends Component
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
         ]);
 
-        $rateLimitKey = 'subscribe:'.request()->ip();
-
-        if (! RateLimiter::attempt($rateLimitKey, self::MAX_ATTEMPTS_PER_IP, fn (): bool => true, self::ATTEMPT_DECAY_SECONDS)) {
-            $minutes = (int) ceil(RateLimiter::availableIn($rateLimitKey) / 60);
-
-            $this->addError('email', 'Too many attempts. Please try again in '.Str::plural('minute', $minutes, prependCount: true).'.');
-
+        if ($this->isRateLimited('subscribe', errorField: 'email', submissions: 'attempts')) {
             return;
         }
 
@@ -91,7 +72,7 @@ final class Subscribe extends Component
      */
     private function succeed(): void
     {
-        $this->reset('email', 'website');
+        $this->reset('email', 'leaveEmpty');
         $this->resetValidation();
 
         $this->isSubscribed = true;

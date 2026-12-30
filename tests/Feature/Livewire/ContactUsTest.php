@@ -150,14 +150,14 @@ describe('ContactUs Component', function () {
             ->set('message', 'Hello there')
             ->call('submit');
 
-        $dashboardUrl = route('contacts.index', ['selected' => Contact::sole()->id]);
+        $contactId = Contact::sole()->id;
 
         Mail::assertQueued(ContactMessageReceived::class, fn (ContactMessageReceived $mail): bool => $mail->hasTo('owner@example.com')
             && ! $mail->hasTo('second@example.com')
             && $mail->senderName === 'John Doe'
             && $mail->senderEmail === 'john@example.com'
             && $mail->body === 'Hello there'
-            && $mail->dashboardUrl === $dashboardUrl);
+            && $mail->contactId === $contactId);
     });
 
     test('emails the configured contact address instead when there is one', function () {
@@ -201,7 +201,7 @@ describe('ContactUs Component', function () {
             ->set('name', 'Bot')
             ->set('email', 'bot@example.com')
             ->set('message', 'Buy now')
-            ->set('website', 'https://spam.example')
+            ->set('leaveEmpty', 'https://spam.example')
             ->call('submit')
             ->assertHasNoErrors()
             ->assertRedirect(route('contact'));
