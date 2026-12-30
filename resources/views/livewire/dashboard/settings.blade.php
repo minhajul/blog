@@ -14,7 +14,7 @@
         <section class="grid grid-cols-1 gap-5 py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
             <div>
                 <h2 class="font-semibold text-ink">Site sections</h2>
-                <p class="mt-1 text-sm text-ink-muted">Choose what visitors see. Turning a section off hides it without deleting its content.</p>
+                <p class="mt-1 text-sm text-ink-muted">Choose what visitors see. Turning a section off also hides it from the dashboard menu, without deleting its content.</p>
             </div>
 
             <livewire:dashboard.site-sections />

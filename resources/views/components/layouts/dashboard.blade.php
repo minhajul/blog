@@ -6,6 +6,8 @@
 ])
 
 @php
+    use App\Enums\SiteSection;
+
     /*
      * Sidebar items are marked current by request path rather than Flux's exact href match, so a
      * section stays active on its sub-pages (e.g. blogs/create) and the breadcrumbs can be built
@@ -16,17 +18,18 @@
     $navigation = collect([
         ['label' => __('Overview'), 'route' => 'dashboard', 'icon' => 'home', 'group' => null, 'exact' => true],
         ['label' => __('Blogs'), 'route' => 'dashboard.blogs.index', 'icon' => 'pencil-square', 'group' => __('Content')],
-        ['label' => __('Projects'), 'route' => 'dashboard.projects.index', 'icon' => 'clipboard-document-list', 'group' => __('Content')],
-        ['label' => __('Experiences'), 'route' => 'dashboard.experiences.index', 'icon' => 'briefcase', 'group' => __('Content')],
+        ['label' => __('Projects'), 'route' => 'dashboard.projects.index', 'icon' => 'clipboard-document-list', 'group' => __('Content'), 'section' => SiteSection::PROJECTS],
+        ['label' => __('Experiences'), 'route' => 'dashboard.experiences.index', 'icon' => 'briefcase', 'group' => __('Content'), 'section' => SiteSection::EXPERIENCES],
         ['label' => __('Subscribers'), 'route' => 'subscribers.index', 'icon' => 'chart-bar-square', 'group' => __('Audience')],
         ['label' => __('Contacts'), 'route' => 'contacts.index', 'icon' => 'users', 'group' => __('Audience')],
         ['label' => __('Settings'), 'route' => 'dashboard.settings', 'icon' => 'cog-6-tooth', 'group' => null, 'footer' => true],
-    ])->map(function (array $item) use ($currentPath): array {
+    ])->map(function (array $item) use ($currentPath, $sectionVisibility): array {
         $path = trim(route($item['route'], absolute: false), '/');
 
         return $item + [
             'url' => route($item['route']),
             'path' => $path,
+            'isVisible' => ! isset($item['section']) || $sectionVisibility[$item['section']->value],
             'isCurrent' => ($item['exact'] ?? false) ? $currentPath === $path : str($currentPath)->is([$path, $path.'/*']),
         ];
     });
