@@ -5,11 +5,10 @@
 @php($section = $item['section'] ?? null)
 
 @if($section)
-    {{-- The sidebar sits outside the settings form, so saving the form tells it which sections to show. --}}
+    {{-- The sidebar sits outside the settings form, so menuSection follows the form's saves. --}}
     <div
         x-data="menuSection(@js($section->value), @js($item['isVisible']), @js(microtime(true)))"
         x-show="isVisible"
-        x-on:site-sections-updated.window="update($event.detail)"
         data-section="{{ $section->value }}" @style(['display: none' => ! $item['isVisible']])
     >
 @endif

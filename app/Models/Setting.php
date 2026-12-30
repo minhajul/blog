@@ -45,8 +45,8 @@ final class Setting extends Model
     }
 
     /**
-     * The section visibility for public pages. Every section is shown when settings can't be read,
-     * because every public page, including the error pages, needs this for its menu.
+     * The section visibility for public pages and page menus. Every section is shown when settings
+     * can't be read, because every page, including the error pages, needs this for its menu.
      *
      * @return array<string, bool>
      */

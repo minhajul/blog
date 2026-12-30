@@ -13,17 +13,16 @@ document.addEventListener('alpine:init', () => {
     ))
 
     /**
-     * Shows a dashboard menu item only while its site section is on. Saving the section switches updates it, and the
-     * last save is kept for pages restored by the Back and Forward buttons, whose HTML can be older than that save.
+     * Shows a dashboard menu item only while its site section is on. The last save of the section switches wins over
+     * older HTML: the page it was saved from, and pages restored by the Back and Forward buttons.
      */
-    let lastSave = null
+    const lastSave = window.Alpine.reactive({ savedAt: 0, visibility: {} })
 
-    window.addEventListener('site-sections-updated', ({ detail }) => { lastSave = detail })
+    window.addEventListener('site-sections-updated', ({ detail }) => Object.assign(lastSave, detail))
 
     window.Alpine.data('menuSection', (section, isVisible, renderedAt) => ({
-        isVisible: lastSave?.savedAt > renderedAt ? lastSave.visibility[section] : isVisible,
-        update({ visibility }) {
-            this.isVisible = visibility[section]
+        get isVisible() {
+            return lastSave.savedAt > renderedAt ? lastSave.visibility[section] : isVisible
         },
     }))
 })
