@@ -7,6 +7,7 @@ namespace App\Livewire\Dashboard;
 use App\Enums\SiteSection;
 use App\Models\Setting;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 final class SiteSections extends Component
@@ -18,9 +19,17 @@ final class SiteSections extends Component
      */
     public array $visibility = [];
 
+    /**
+     * The visibility the form was loaded with, used to save only the switches that changed.
+     *
+     * @var array<string, bool>
+     */
+    #[Locked]
+    public array $loadedVisibility = [];
+
     public function mount(): void
     {
-        $this->visibility = Setting::sectionVisibility();
+        $this->loadVisibility();
     }
 
     public function save(): void
@@ -33,8 +42,14 @@ final class SiteSections extends Component
         ]);
 
         foreach (SiteSection::cases() as $section) {
-            Setting::setSectionEnabled($section, (bool) $validated['visibility'][$section->value]);
+            $isEnabled = (bool) $validated['visibility'][$section->value];
+
+            if ($isEnabled !== $this->loadedVisibility[$section->value]) {
+                Setting::setSectionEnabled($section, $isEnabled);
+            }
         }
+
+        $this->loadVisibility();
 
         $this->dispatch('show-message', message: 'Site sections updated.', type: 'success');
     }
@@ -44,5 +59,10 @@ final class SiteSections extends Component
         return view('livewire.dashboard.site-sections', [
             'sections' => SiteSection::cases(),
         ]);
+    }
+
+    private function loadVisibility(): void
+    {
+        $this->visibility = $this->loadedVisibility = Setting::sectionVisibility();
     }
 }

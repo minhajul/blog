@@ -52,3 +52,15 @@ test('rejects unknown sections without saving', function () {
 
     $this->assertDatabaseEmpty('settings');
 });
+
+test('keeps a section hidden when it was switched off after the form loaded', function () {
+    $component = Livewire::test(SiteSections::class);
+    Setting::factory()->hiddenSection(SiteSection::PROJECTS)->create();
+
+    $component->set('visibility.skills', false)
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertSet('visibility', ['experiences' => true, 'projects' => false, 'skills' => false]);
+
+    expect(Setting::sectionVisibility())->toBe(['experiences' => true, 'projects' => false, 'skills' => false]);
+});
