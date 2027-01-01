@@ -2,11 +2,6 @@
 
 A lightweight, open-source blog and personal site built with Laravel and Livewire. Write posts, showcase your projects and experience, and keep in touch with readers, all from a single dashboard.
 
-![PHP 8.4+](https://img.shields.io/badge/PHP-8.4+-777BB4?logo=php&logoColor=white)
-![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
-![Livewire 4](https://img.shields.io/badge/Livewire-4-FB70A9?logo=livewire&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-
 ## Features
 
 - **Blog**: rich text editor with image uploads, and draft, published and archived states
