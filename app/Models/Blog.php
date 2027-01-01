@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
+ * @property BlogStatus $status
  * @property int $reading_time
  * @property Carbon|null $subscribers_notified_at
  * @property Carbon|null $published_at When the post was first published; kept if it is unpublished and published again.

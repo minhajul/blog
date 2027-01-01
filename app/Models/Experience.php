@@ -67,7 +67,7 @@ final class Experience extends Model
     /**
      * The period the role spans, e.g. "Jan 2023 — Present" or "Mar 2019 — Aug 2022".
      *
-     * @return Attribute<string, never>
+     * @return Attribute<non-falsy-string, never>
      */
     protected function workDuration(): Attribute
     {
