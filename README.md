@@ -1,134 +1,86 @@
-## Minimal Blog
+# Minimal Blog
 
-A lightweight, open-source blogging platform built for personal use with Laravel 12 and Livewire 3.
+A lightweight, open-source blog and personal site built with Laravel and Livewire. Write posts, showcase your projects and experience, and keep in touch with readers, all from a single dashboard.
 
-### Features
+## Features
 
-- **Blog management** — Create, edit, publish, draft, and archive blog posts with a rich text editor
-- **Newsletter** — Built-in subscriber management with email verification
-- **Contact form** — Receive and manage contact messages from visitors
-- **Projects showcase** — Display your projects on a dedicated page
-- **Experiences** — Share your professional experiences
-- **Dashboard** — Admin panel to manage all content, contacts, and subscribers
-- **Authentication** — Login, password reset and email verification (public sign-ups are closed)
+- **Blog**: rich text editor with image uploads, and draft, published and archived states
+- **Newsletter**: email-verified subscriptions, new post notifications and unsubscribe links
+- **Portfolio**: projects, experience and about pages, with sections you can switch on or off
+- **Contact form**: messages are emailed to you and listed in the dashboard
+- **Single-owner access**: public registration is closed; admins are created from the command line
 
-### Tech Stack
+## Tech Stack
 
-| Layer    | Technology                                       |
-|----------|--------------------------------------------------|
-| Backend  | PHP, Laravel                                     |
-| Frontend | Livewire, Alpine.js, Tailwind CSS, Flux UI       |
-| Database | MySQL                                            |
-| Testing  | Pest, PHPStan (Larastan)                         |
-| Tooling  | Vite, Bun, Laravel Pint, Laravel Sail            |
+- **Backend**: Laravel 13, MySQL
+- **Frontend**: Livewire 4, Flux UI, Tailwind CSS 4, Vite
+- **Quality**: Pest, Larastan, Laravel Pint
 
-### Prerequisites
+## Getting Started
 
-- PHP
-- Composer
-- Bun (or Node.js & npm)
-- MySQL
+You will need PHP 8.4+, Composer, [Bun](https://bun.sh), Node.js and MySQL.
 
-### Getting Started
+1. Clone the repository and create your environment file:
 
-#### 1. Clone the repository
+   ```sh
+   git clone https://github.com/minhajul/blog.git
+   cd blog
+   cp .env.example .env
+   ```
 
-```sh
-git clone https://github.com/minhajul/blog.git
-cd blog
-```
+2. Create a MySQL database and set the `DB_*` values in `.env`.
 
-#### 2. Install dependencies
+3. Install dependencies, run the migrations and build the assets:
 
-```sh
-composer install
-bun install
-```
+   ```sh
+   composer run setup
+   php artisan storage:link
+   ```
 
-#### 3. Configure the environment
+4. Create your admin account:
 
-```sh
-cp .env.example .env
-php artisan key:generate
-```
+   ```sh
+   php artisan admin:create-user
+   ```
 
-Update `.env` with your database credentials:
+5. Start the development environment:
 
-```env
-DB_DATABASE=your_database_name
-DB_USERNAME=your_database_user
-DB_PASSWORD=your_database_password
-```
+   ```sh
+   composer run dev
+   ```
 
-#### 4. Run migrations and seed data
+The site is now available at `http://127.0.0.1:8000`, and you can sign in at `/login`.
 
-```sh
-php artisan migrate --seed
-```
+To explore with sample content, run `php artisan db:seed`. It also creates a demo admin account (`admin@example.com` / `password`), so use it for local development only.
 
-#### 5. Build frontend assets
+## Configuration
 
-```sh
-bun run build
-```
+These optional `.env` values personalise the site. Links left empty are hidden.
 
-#### 6. Start the application
+| Variable | Purpose |
+|----------|---------|
+| `CONTACT_EMAIL` | Receives contact form messages; defaults to the owner's account email |
+| `CV_URL` | "Download CV" button on the About page |
+| `LINKEDIN_URL`, `GITHUB_URL`, `TWITTER_URL` | Profile links in the footer |
 
-```sh
-composer run dev
-```
+Emails are queued, so production needs a running queue worker and a configured mailer.
 
-This starts the web server, queue worker, log viewer, and Vite dev server concurrently. The application will be
-accessible at `http://127.0.0.1:8000`.
+## Development
 
-Alternatively, run just the server:
+| Command | Description |
+|---------|-------------|
+| `composer run test` | Run the test suite |
+| `composer run analyse` | Run static analysis |
+| `composer run lint` | Fix code style |
 
-```sh
-php artisan serve
-```
+## Contributing
 
-### Testing
+Contributions are welcome. Please open an issue to discuss larger changes, and run the test suite and code style fixer before submitting a pull request.
 
-Run the full test suite:
+## License
 
-```sh
-php artisan test
-```
+Released under the [MIT License](LICENSE).
 
-Run a specific test:
+## Author
 
-```sh
-php artisan test --filter=HomeControllerTest
-```
-
-### Code Quality
-
-**Linting** with Laravel Pint:
-
-```sh
-./vendor/bin/pint
-```
-
-**Static analysis** with PHPStan (`Larastan`):
-
-```sh
-composer analyse
-```
-
-### Contributing
-
-Contributions are welcome! Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before contributing.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
-### Author
-
-Made with ❤️ by [Minhajul](https://github.com/minhajul)
+Built by [Minhajul](https://github.com/minhajul).
