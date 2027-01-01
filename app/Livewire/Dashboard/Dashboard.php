@@ -23,7 +23,7 @@ final class Dashboard extends Component
     {
         $user = auth()->user();
         $postsByStatus = $this->postsByStatus();
-        $totalReads = (int) $postsByStatus->sum('total_reads');
+        $totalReads = $postsByStatus->sum('total_reads');
 
         return view('livewire.dashboard.index', [
             'greeting' => $this->greeting(),
@@ -53,7 +53,7 @@ final class Dashboard extends Component
     /**
      * Post count and total reads for each blog status, keyed by status, in a single query.
      *
-     * @return Collection<string, object{status: string, posts: int|string, total_reads: int|string|null}>
+     * @return Collection<string, array{posts: int, total_reads: int}>
      */
     protected function postsByStatus(): Collection
     {
@@ -61,18 +61,20 @@ final class Dashboard extends Component
             ->selectRaw('status, COUNT(*) as posts, SUM(hit_count) as total_reads')
             ->groupBy('status')
             ->get()
-            ->keyBy('status');
+            ->mapWithKeys(fn (object $row): array => [
+                (string) $row->status => ['posts' => (int) $row->posts, 'total_reads' => (int) $row->total_reads],
+            ]);
     }
 
     /**
      * The headline numbers shown in the overview stat cards.
      *
-     * @param  Collection<string, object{status: string, posts: int|string, total_reads: int|string|null}>  $postsByStatus
+     * @param  Collection<string, array{posts: int, total_reads: int}>  $postsByStatus
      * @return list<array{label: string, value: int, hint: string, icon: string, url: string}>
      */
     protected function stats(Collection $postsByStatus, int $totalReads): array
     {
-        $postCount = fn (BlogStatus $status): int => (int) ($postsByStatus->get($status->value)?->posts ?? 0);
+        $postCount = fn (BlogStatus $status): int => $postsByStatus->get($status->value)['posts'] ?? 0;
         $drafts = $postCount(BlogStatus::DRAFTED);
 
         $recentSince = now()->subDays(30);
